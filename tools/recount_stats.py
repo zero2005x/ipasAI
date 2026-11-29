@@ -1,6 +1,6 @@
-"""Recompute reader-visible counts from the v0.3 sources into book/<VOL>/stats.json.
+"""Recompute reader-visible counts from the book sources into book/<VOL>/stats.json.
 
-Usage: python tools/recount_stats.py L21 [L22 L23]
+Usage: python tools/recount_stats.py [L11 L12 L21 L22 L23]
 
 Spec §7: every number the reader sees (mock-question counts, program-question
 counts, announced-question density) is computed, never typed.  Chapters refer to
@@ -16,15 +16,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from book_files import ROOT, read_expanded, volume_dir  # noqa: E402
 
+ALL_VOLUMES = ("L11", "L12", "L21", "L22", "L23")
 SIM_HEAD = re.compile(r"^#### 模擬題 (SIM-L\d{5}-\d{3})", re.M)
 SIM_LINE = re.compile(r"^模擬題 (SIM-L\d{5}-\d{3}) ｜ ([^｜]+)｜", re.M)
-OFFICIAL = re.compile(r"^\|?\s*OFFICIAL[-‑–](?:114|115)[-‑–]\d[-‑–]L2\d[-‑–]Q\d+", re.M)
-CODE = re.compile(r"^\| 官方代碼 \| (L2\d{4}) \|", re.M)
+OFFICIAL = re.compile(r"^\|?\s*OFFICIAL[-‑–](?:114|115)[-‑–]\d[-‑–]L[12]\d[-‑–]Q\d+", re.M)
+CODE = re.compile(r"^\| 官方代碼 \| (L[12]\d{4}) \|", re.M)
 TITLE = re.compile(r"^## 第\s*\d+\s*章\s*(.+)$", re.M)
 
 
 def recount(vol: str) -> dict:
     path = ROOT / "book" / vol / "stats.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     stats = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"volume": vol}
     sim, prog, off, code_of, title_of, tiers = {}, {}, {}, {}, {}, {}
     by_code: dict[str, int] = {}
@@ -39,7 +41,6 @@ def recount(vol: str) -> dict:
         code_of[f.stem] = m.group(1) if m else "?"
         tm = TITLE.search(t)
         title_of[f.stem] = tm.group(1).strip() if tm else f.stem
-        # tier label = the line right after a ####-level knowledge-point heading
         lines = t.split("\n")
         cnt = {"核心必考": 0, "官方補充": 0, "產業延伸": 0}
         for i, ln in enumerate(lines[:-1]):
@@ -58,6 +59,7 @@ def recount(vol: str) -> dict:
     table = ["| 代碼 | 章 | 公告試題對位題數 | 佔比 | 本書模擬題 |", "| --- | --- | --- | --- | --- |"]
     table += [f"| {code_of[k]} | {title_of[k]} | {off[k]} | {pct[k]}% | {sim[k]} |" for k in rows]
     stats.update({
+        "volume": vol,
         "sim_total": sum(sim.values()),
         "sim_by_chapter": sim,
         "sim_by_code": dict(sorted(by_code.items())),
@@ -76,10 +78,10 @@ def recount(vol: str) -> dict:
 
 
 def main() -> int:
-    vols = sys.argv[1:] or ["L21", "L22", "L23"]
+    vols = sys.argv[1:] or [v for v in ALL_VOLUMES if volume_dir(v).exists()]
     for v in vols:
         s = recount(v)
-        print(f"{v}: sims={s['sim_total']} program={s['program_sim_total']} official={s['official_total']}")
+        print(f"{v}: chapters={s['chapters']} sims={s['sim_total']} program={s['program_sim_total']} official={s['official_total']}")
     return 0
 
 

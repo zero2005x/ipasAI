@@ -1,165 +1,126 @@
-# iPAS AI 應用規劃師（中級）考綱教科書
+# iPAS AI 應用規劃師（初級＋中級）考綱教科書
 
-![iPAS AI 應用規劃師中級考綱教科書](docs/banner.png)
+![iPAS AI 應用規劃師考綱教科書](docs/banner.png)
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Content-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Version: v0.3.0](https://img.shields.io/badge/Version-v0.3.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/releases)
+[![Version: v0.4.0](https://img.shields.io/badge/Version-v0.4.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/releases)
 [![PDF Engine](https://img.shields.io/badge/PDF%20Engine-Chrome%20Headless%20%7C%20WeasyPrint-success.svg)](https://github.com/zero2005x/ipasAI/releases)
 [![Language: 繁體中文](https://img.shields.io/badge/Language-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-red.svg)](https://github.com/zero2005x/ipasAI)
 
-> iPAS AI 應用規劃師（中級）考綱教科書 v0.3 開源版 — 全套三冊完整教材 + 219 題原創情境模擬題 + 300 題官方試題解析索引 + 課本風 PDF 排版編譯工具鏈
+> iPAS AI 應用規劃師考綱教科書 **v0.4** 開源版 — **初級（L11、L12）＋ 中級（L21、L22、L23）全套五冊 50 章 931 頁** + **297 題原創情境模擬題** + **800 題官方公告試題雙向索引（初級 114-4～115-4 全五場＋中級 114-2／115-1 全兩場）** + **179 題官方學習指引練習題對位** + **雙軌輸出（A4 印刷級 PDF ＆ 零依賴互動線上閱讀站）**
 
-本專案為經濟部產業人才能力鑑定 **「iPAS 人工智慧應用規劃師（中級）」** 完整開源備考教科書與題庫體系（對應考綱規範：**經濟部 115.06 版**）。全書約 80 萬字、34 個章節，涵蓋共通必考科及雙專業路線，並配備完整的自動化工程校驗管線與課本風 PDF 排版編譯系統。
-
----
-
-## 線上閱讀與 PDF 下載
-
-讀者可前往 **[GitHub Releases 頁面](https://github.com/zero2005x/ipasAI/releases)** 直接免費下載最新編譯之完整 A4 課本風 PDF：
-
-| 冊別 | 考科代碼 | 對應路線／專業科目 | 規格 | PDF 下載 (Release) |
-|:---:|:---:|:---|:---:|:---:|
-| **第 I 冊** | **L21** | 人工智慧技術應用與規劃（共通必考科目） | 167 頁 | [下載第 I 冊 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.3.0/iPAS_AI_Level2_Book1_L21_Architecture_v0.3.pdf) |
-| **第 II 冊** | **L22** | 巨量資料分析與處理（數據分析專業路線） | 193 頁 | [下載第 II 冊 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.3.0/iPAS_AI_Level2_Book2_L22_BigData_v0.3.pdf) |
-| **第 III 冊** | **L23** | 深度學習與演算法實務（機器學習專業路線） | 180 頁 | [下載第 III 冊 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.3.0/iPAS_AI_Level2_Book3_L23_EdgeAI_v0.3.pdf) |
-
-<!-- TODO: 若後續部署 GitHub Pages 線上閱讀版或線上模擬測驗，請在此處補上 Pages 連結 -->
+本專案為經濟部產業人才能力鑑定 **「iPAS 人工智慧應用規劃師（初級＋中級）」** 完整開源備考教科書與題庫體系（對應考綱規範：**經濟部 115.06 版**，完整對齊[官網學習資源頁](https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources)全部 5 冊官方學習指引、2 份官方勘誤表〔初級 114.04 版 7 條＋中級 115.04.10 版 19 條〕、最新《115 年度能力鑑定簡章 115.04 版》與全部 16 份歷屆公告試題）。全系列 5 冊共 50 章、931 頁，採用單一 Markdown 真值來源，配備自動化工程稽核管線、v0.4 編輯部級 A4 PDF 排版系統與可直接部署 GitHub Pages 的靜態互動教科書網站（`docs/`）。
 
 ---
 
-## 專案截圖
+## 全系列五冊總覽與雙軌閱讀
 
-| 教材章節內頁排版 | 題目卡片與答案防透設計 | 自動化 PDF 編譯管線 |
+### 1. 線上互動教科書與模擬測驗（`docs/` — GitHub Pages Ready）
+
+`docs/index.html` 為純靜態、零外部 CDN 依賴的響應式網頁應用，支援：
+- **全套五冊線上閱讀**：雙色系辨識（初級深學院靛藍／中級深海青）、深淺色切換、字級調整（`A-`/`A+`）、右側章節大綱與本機研讀進度追蹤。
+- **互動模擬測驗引擎**：內建 **297 題** 原創情境題，支援「練習模式（即時解析）」與「計時模擬考模式（70 分門檻＋自動錯題本）」。
+- **800 題官方公告試題雙向索引**：嚴守著作權不轉載原題幹，支援依場次（初級 `114-4`～`115-4`、中級 `114-2`／`115-1`）、科目與關鍵字反查官方答案、原卷頁次，並一鍵跳至對應教材節次。
+- **官方免費學習資源直連**：首頁與附錄同步整合 [iPAS 官方學習資源頁](https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources)、經濟部產發署《[製造業 AI 升級引擎](https://eii.nat.gov.tw/aimfg/ai_learning)》與《[中小企業網路大學校 AI 專區](https://www.smelearning.org.tw/classes_zone.php?zid=45)》。
+- **全書離線搜尋**：支援快捷鍵 `/` 或 `Ctrl+K` 瞬時檢索五冊核心概念。
+
+> **本地預覽方式**：於專案根目錄執行 `python -m http.server 8000 -d docs`，再以瀏覽器開啟 `http://localhost:8000/` 即可使用；或於 GitHub Repository Settings → Pages 選擇 Branch + `/docs` 目錄直接發布。
+
+### 2. A4 印刷級課本風 PDF（`tools/build_pdf.py`）
+
+| 級別／冊別 | 考科代碼 | 科目與路線定位 | 章節數 | v0.4 PDF 頁數 | 官方公告試題對位 | 學習指引練習題對位 | 原創模擬題 |
+|:---:|:---:|:---|:---:|:---:|:---:|:---:|:---:|
+| **初級第 I 冊** | **L11** | 人工智慧基礎概論（75 分鐘／永久有效） | 9 章 | 194 頁 | 250 題（114-4～115-4） | 40 題（含勘誤更正） | 35 題 |
+| **初級第 II 冊** | **L12** | 生成式 AI 應用與規劃（75 分鐘／永久有效） | 7 章 | 187 頁 | 250 題（114-4～115-4） | 29 題 | 34 題 |
+| **中級第 I 冊** | **L21** | 人工智慧技術應用與規劃（90 分鐘／共通必考） | 9 章 | 172 頁 | 100 題（114-2、115-1） | 30 題 | 64 題 |
+| **中級第 II 冊** | **L22** | 大數據處理分析與應用（90 分鐘／數據分析路線） | 13 章 | 194 頁 | 100 題（114-2、115-1） | 40 題 | 86 題（含程式判讀 30 題） |
+| **中級第 III 冊** | **L23** | 機器學習技術與應用（90 分鐘／機器學習路線） | 12 章 | 184 頁 | 100 題（114-2、115-1） | 40 題 | 78 題（含程式判讀 24 題） |
+| **全系列總計** | **5 冊** | **初級＋中級完整備考體系** | **50 章** | **931 頁** | **800 題（16 份全覆蓋）** | **179 題** | **297 題** |
+
+> 歷史中級 v0.3 Release PDF 可見 **[GitHub Releases 頁面](https://github.com/zero2005x/ipasAI/releases)**；本分支支援透過 `python -B tools/build_pdf.py --all` 於本地一鍵編譯全部五冊最新 v0.4 PDF（輸出至 `build/<VOL>/<VOL>_v0.4.pdf`）。
+
+---
+
+## v0.4 專案截圖
+
+| 教材章節內頁排版（初級靛藍 v0.4） | 題目卡片與答案防透設計（中級深青 v0.4） | 自動化 PDF 編譯管線 |
 |:---:|:---:|:---:|
-| ![教材內頁範例](docs/screenshots/sample-page.png)<br>*(課本風排版、考點卡、彩色呼告框)* | ![題目卡片範例](docs/screenshots/sample-quiz.png)<br>*(懸掛縮排題目卡、解析移至章末)* | ![編譯工具範例](docs/screenshots/sample-build.png)<br>*(實際 PDF 編譯日誌)* |
+| ![教材內頁範例](docs/screenshots/sample-page.png)<br>*(內嵌 SVG 圖示呼告框、分層標籤、對比表與速記框)* | ![題目卡片範例](docs/screenshots/sample-quiz.png)<br>*(平實細線題目卡、懸掛縮排選項、解析置於章末)* | ![編譯工具範例](docs/screenshots/sample-build.png)<br>*(單一真值來源自動編譯與驗證)* |
 
 ---
 
-## 核心特色
+## v0.4 核心升級亮點
 
-- **完整涵蓋中級考綱全範疇**：全套三冊共 34 章、540 頁、約 80 萬字，嚴格對齊經濟部最新考綱標準規範。
-- **三級題庫體系與詳解**：
-  - **219 題原創情境模擬題**：四選項均附思路引導與深入逐項解析。
-  - **300 題官方公告試題深度反查索引**：雙向對應課文段落，快速查驗知識盲點。
-  - **110 題學習指引練習題**：章末嵌入官方指引範例題對位。
-- **課本風高品質排版系統**：
-  - 自動修復斷句硬換行，呈現流暢段落。
-  - 獨立淡色模擬題卡（`sim-card`）與答案防透設計。
-  - 語意提示框系統（觀念、實務、陷阱、注意、速記）。
-  - 動態欄寬自適應對比表格，支援跨頁排版。
-- **自動化工程校驗管線**：內建 Python 檢查器，包含官方考綱規格嚴格查核、程式碼語法檢測與字元多重集合多層防護。
-- **純文字 Markdown 開源**：全書原始碼開放，支援 Fork、自訂主題與本地二次編譯。
-
----
-
-## 推薦使用路徑
-
-依循以下 5 個步驟，能最高效率掌握中級檢定全部考點：
-
-1. **第一步：研讀考綱架構與各冊前頁地圖**
-   - 檢視共通必考科目總體定位：[`book/L21/v0.3/front/`](book/L21/v0.3/front/)
-   - 了解全書章節分層（核心必考、官方補充、產業延伸、版本敏感）。
-2. **第二步：依報考路線循序精讀教材內容**
-   - 共通必考科目：研讀第 I 冊 [`book/L21/v0.3/`](book/L21/v0.3/)（Ch 1 至 Ch 9）
-   - 數據分析路線：研讀第 II 冊 [`book/L22/v0.3/`](book/L22/v0.3/)（Ch 1 至 Ch 13）
-   - 演算法研發路線：研讀第 III 冊 [`book/L23/v0.3/`](book/L23/v0.3/)（Ch 1 至 Ch 12）
-   - 考點補丁與共用模組：參閱 [`shared/book/modules/`](shared/book/modules/)
-3. **第三步：每章章末自我檢測模擬題**
-   - 演練題目卡片中的 4 選項模擬題（例如：[`book/L21/v0.3/ch01.md`](book/L21/v0.3/ch01.md)）。
-   - 完成後翻至章末「模擬題解答與解析」核對詳解與考點邏輯。
-4. **第四步：利用官方試題索引進行章節回測**
-   - 查閱歷屆公告試題雙向索引：[`shared/book/apxA.md`](shared/book/apxA.md)
-   - 依官方公告試題題號反查回教材對應節次，確認觀念理解完整性。
-5. **第五步：使用編譯工具客製輸出專屬講義**
-   - 使用 [`tools/build_pdf.py`](tools/build_pdf.py) 編譯單冊或全冊 A4 課本風 PDF。
-   - 可依需求自訂 CSS 樣式與頁面比例。
+- **新增初級兩冊完整書稿（L11、L12）與 115-4 試題深度整合**：
+  - 全數 100 題 **115 年第 4 次初級公告試題（115.11.07）** 皆已精準對位至對應三級章節，並補齊最新實務與法制考點：《人工智慧基本法》高風險標示警語、遞迴語言模型（RLM）、Model Collapse、Context Rot、MCP（Resources／Prompts／Tools 與共用 Server）、`SKILL.md` 排除條件、Vibe Coding、LLM-as-a-Judge、Agentic AI 風險分級、3 年平均年 TCO 試算、反事實公平性測試與間接提示注入防禦。
+  - 中級三冊（L21、L22、L23）同步補齊上述 115-4 新興考點補丁與原創情境題。
+- **編輯部級 A4 PDF 排版重構（v0.4）**：
+  - 修正舊版 `<ol>` 樣式誤染問題，改以顯式 `.learning-goals` 語意類別精準控制學習目標盒。
+  - 全面以 Crisp Inline SVG 取代系統 Emoji 圖示，消除跨作業系統字體差異，並兼顧黑白雷射列印辨識度。
+  - 新增結構化書封、自動生成「目錄」與 Chrome Headless 原生頁眉頁碼（`@top-left`／`@top-right`／`@bottom-center`），全五冊達成 **0 個頁尾孤立標題**。
+- **建立設計系統文件（`PRODUCT.md` + `DESIGN.md` + `.impeccable/design.json`）**：
+  - 完整記錄目標讀者、色彩角色、中英雙字體排印階梯、響應式斷點與元件規範，且線上站通過 `impeccable detect` 零反模式警告與 `390px` 真實行動裝置零橫向捲軸驗證。
+- **自動化工程校驗管線**：
+  - 全部 5 冊皆通過 `check_book.py --strict`（0 錯誤、0 未審警告）、`test_code_blocks.py`（0 語法錯誤）、`check_render_integrity.py`（中文多重集合 100% 精準一致、PDF 識別碼完整）與 `scan_page_tails.py`（0 頁尾孤立標題）。
 
 ---
 
-## 專案規模與核心數據
+## 全系列五冊章節大綱
 
-| 統計指標 | 第 I 冊 (L21) | 第 II 冊 (L22) | 第 III 冊 (L23) | 全書總計 |
-|:---|:---:|:---:|:---:|:---:|
-| **章節數量** | 9 章 | 13 章 | 12 章 | **34 章** |
-| **原創模擬題（含逐項詳解）** | 58 題 | 85 題 | 76 題 | **219 題** |
-| **程式判讀題（Python / PySpark）** | 0 題 | 30 題 | 24 題 | **54 題** |
-| **官方公告試題對位（114-2、115-1）** | 100 題 | 100 題 | 100 題 | **300 題** |
-| **官方學習指引練習題章末對位** | 30 題 | 40 題 | 40 題 | **110 題** |
-| **學習指引官方補充節點** | 7 節 | 14 節 | 14 節 | **35 節** |
-| **考點補丁與共用模組** | 18 節 | 18 節 | 19 節 | **55 節** |
+### 初級第 I 冊：人工智慧基礎概論（L11，9 章）
+- `L11101` Ch 1 AI 的定義與分類（混合式 AI、四大任務、抽樣分布落差）
+- `L11102` Ch 2 AI 治理概念（透明度、《人工智慧基本法》高風險標示、HITL／HOTL／HOOTL、不對稱成本人力分流）
+- `L11201` Ch 3 資料基本概念與來源（標準化欄位設計、資料尺度判別、四層次資料分析）
+- `L11202` Ch 4 資料整理與分析流程（高基數 One-Hot、離群值交叉比對、特徵選擇 vs 擷取、資料捕撈、對數轉換、時序切分）
+- `L11203` Ch 5 資料隱私與安全（差分隱私、非結構化對話遮罩與代碼表分離、資料最小化、個資法告知義務）
+- `L11301` Ch 6 機器學習基本原理（三集分工、Adam、型態變遷混合重訓、混淆矩陣與多任務加權驗收）
+- `L11302` Ch 7 常見的機器學習模型（RL、迴歸 vs 分類、SVM、決策樹剪枝、LSTM、LIME／Saliency Map／PDP）
+- `L11401` Ch 8 鑑別式 AI 與生成式 AI 的基本原理（量化、RLM、詞元算術限制、GAN／VAE／Diffusion、模型崩潰／上下文腐化／引用幻覺、PEFT／ICL）
+- `L11402` Ch 9 鑑別式 AI 與生成式 AI 的整合應用（雲端 LLM＋本地 SLM 混合、生成＋鑑別協作、AI Agent 控管、跨模態整合）
 
----
+### 初級第 II 冊：生成式 AI 應用與規劃（L12，7 章）
+- `L12101` Ch 1 No Code / Low Code 的基本概念（安全閘門、No-Code＋RPA 舊系統整合、RBAC 與稽核選型）
+- `L12102` Ch 2 No Code / Low Code 的優勢與限制（高併發限制、80/20 混合擴充、尖峰壓測與用量成本）
+- `L12201` Ch 3 生成式 AI 應用領域與常見工具（多模態理解、嘈雜語音巡檢確認、跨模態評測、AI 編碼工具選用）
+- `L12202` Ch 4 如何善用生成式 AI 工具（單一核准事實源、Prompt Chaining、Vibe Coding 變更邊界、RAG 中繼資料預篩選、Token 視窗與最大輸出診斷、Tool Calling＋MCP、`SKILL.md`）
+- `L12301` Ch 5 生成式 AI 導入評估（Token 成本結構、RAG 四大指標、回應一致性、LLM-as-a-Judge、Agentic AI 適用性、3 年平均年 TCO 計算、供應商評估）
+- `L12302` Ch 6 生成式 AI 導入規劃（分級自主權、多代理共享狀態回退、資料相依性、跨據點降級應變、跨部門額度配置、風險分級審核）
+- `L12303` Ch 7 生成式 AI 風險管理（反事實公平性、差分隱私權衡、資料投毒 vs 訓練記憶重現、Guardrails 工具層最小權限、第三方 Skill 沙箱測試、間接提示注入、委外生命週期）
 
-## 三冊章節結構大綱
-
-### 第 I 冊：人工智慧技術應用與規劃（L21）
-- **定位**：中級檢定所有考生必考之共通科目。
-- **章節大綱**：
-  - Ch 1 自然語言處理技術與應用（TF-IDF、Word2Vec、Transformer、BERT、GPT、T5、NER、RAG）
-  - Ch 2 電腦視覺技術與應用（CNN、ResNet、YOLO、目標偵測、語意分割、實例分割、可解釋性）
-  - Ch 3 生成式 AI 與大型語言模型（VAE、GAN、擴散模型、RLHF、DPO、提示工程、AI Agent）
-  - Ch 4 多模態技術與跨領域應用（CLIP、BLIP、語音辨識、圖文生成、跨模態對齊）
-  - Ch 5 AI 導入評估與架構設計（價值矩陣、POC 評估、成本估算、技術選型、數位成熟度）
-  - Ch 6 AI 專案管理與敏捷實務（CRISP-DM、敏捷開發、護欄指標、風險評估、團隊協同）
-  - Ch 7 AI 風險管理、法規與倫理（數位發展部《人工智慧風險分類框架》、個資法、著作權、代理變數、公平性）
-  - Ch 8 跨領域 AI 應用規劃綜合實務（醫療、製造、金融、零售等場景選型與指標架構）
-  - Ch 9 MLOps 與系統維運監控（CI/CD、資料漂移、概念漂移、服務降級、SLA）
-
-### 第 II 冊：巨量資料分析與處理（L22）
-- **定位**：數據分析師與巨量資料工程師專業路線。
-- **章節大綱**：
-  - Ch 1 統計分析基礎與資料描述（機率分佈、敘述統計、假設檢定原理、常見偏誤）
-  - Ch 2 機率分佈與推論統計（常見離散/連續分佈、中心極限定理、參數估計）
-  - Ch 3 假設檢定實務與 A/B 測試（t 檢定、Z 檢定、卡方檢定、ANOVA、兩類錯誤、統計檢定力）
-  - Ch 4 資料清理、轉換與前處理實務（缺失值處理、異常值過濾、編碼、正規化）
-  - Ch 5 特徵工程與維度縮減（特徵選取、特徵提取、PCA、SVD、t-SNE）
-  - Ch 6 分散式運算架構與巨量資料管線（Hadoop、Spark、PySpark 程式判讀、DAG、串流架構）
-  - Ch 7 關聯分析與推薦系統基礎（Apriori、FP-Growth、協同過濾、冷啟動）
-  - Ch 8 分群與非監督式學習（K-Means、DBSCAN、階層式分群、評估指標）
-  - Ch 9 資料視覺化與商業洞察表達（視覺化圖表選型、Tufte 原則、儀表板規劃）
-  - Ch 10 大數據儲存與資料庫選型（SQL vs. NoSQL、圖資料庫、資料湖、特徵商店）
-  - Ch 11 資料品質與資料治理實務（資料品質六維度、資料血統、資料字典、存取控制）
-  - Ch 12 商業指標體系建構（北極星指標、AARRR、指標拆解、歸因分析）
-  - Ch 13 資料隱私、合規與安全（去識別化技術、差異隱私、零信任、GDPR/CCPA）
-
-### 第 III 冊：深度學習與演算法實務（L23）
-- **定位**：機器學習工程師與演算法研發專業路線。
-- **章節大綱**：
-  - Ch 1 機器學習數學基礎（線性代數、微積分、機率與最佳化基礎）
-  - Ch 2 經典機器學習演算法（線性迴歸、Logistic 迴歸、SVM、決策樹、隨機森林）
-  - Ch 3 整合學習與 Boosting 架構（AdaBoost、GBDT、XGBoost、LightGBM、CatBoost）
-  - Ch 4 類神經網路與深度學習核心原理（感知器、多層感知機、反向傳播、激活函數、正則化）
-  - Ch 5 卷積神經網路實務（經典 CNN 架構、遷移學習、注意力機制在 CV 的應用）
-  - Ch 6 序列模型與注意力架構（RNN、LSTM、GRU、Transformer、BERT vs. GPT）
-  - Ch 7 模型訓練與最佳化技巧（最佳化器選型、學習率排程、批次正規化、梯度裁剪）
-  - Ch 8 輕量化技術與模型壓縮（模型剪枝、知識蒸餾、權重晶化、LoRA/QLoRA）
-  - Ch 9 模型驗證與評估指標體系（交叉驗證、混淆矩陣、ROC/AUC、PR-AUC、指標對位）
-  - Ch 10 超參數調優與自動化機器學習（Grid Search、Random Search、Bayesian Optimization、AutoML）
-  - Ch 11 隱私強化技術與聯邦學習（差分隱私、安全多方計算、同態加密、聯邦學習架構）
-  - Ch 12 AI 偏誤診斷與可解釋性技術（SHAP、LIME、反事實解釋、偏誤緩解實務）
+### 中級三冊（L21 9 章／L22 13 章／L23 12 章）
+- **第 I 冊 L21 人工智慧技術應用與規劃（共通必考）**：NLP（Ch 1）、CV（Ch 2）、生成式 AI 與 LLM（Ch 3，含 115-4 新補丁）、多模態（Ch 4）、導入評估（Ch 5，含 TCO 補丁）、專案管理（Ch 6）、風險與法規（Ch 7，含基本法／Skill／注入補丁）、跨領域規劃（Ch 8）、MLOps 與系統部署（Ch 9，含本地 SLM＋多代理補丁）。
+- **第 II 冊 L22 大數據處理分析與應用（數據分析路線）**：統計描述與推論（Ch 1–2）、假設檢定與 A/B 測試（Ch 3，含資料捕撈補丁）、資料清理與特徵工程（Ch 4–5）、Spark／PySpark 分散式管線（Ch 6）、關聯分析與分群（Ch 7–8）、視覺化與儲存架構（Ch 9–10）、資料品質、指標與隱私合規（Ch 11–13）。
+- **第 III 冊 L23 機器學習技術與應用（機器學習路線）**：數學基礎、經典 ML 與 Boosting（Ch 1–3）、深度學習、CNN 與序列／Transformer（Ch 4–6）、訓練最佳化、模型壓縮與評估調優（Ch 7–10）、聯邦學習與安全防護（Ch 11，含投毒／記憶／Guardrails 補丁）、偏誤診斷與可解釋性（Ch 12，含 Saliency／PDP／反事實補丁）。
 
 ---
 
 ## 專案目錄結構
 
 ```text
-├── book/                  # 三冊教科書核心 Markdown 書稿
-│   ├── L21/v0.3/          # 第 I 冊章節檔 (front, ch01–ch09, apxB)
-│   ├── L22/v0.3/          # 第 II 冊章節檔 (front, ch01–ch13, apxB)
-│   └── L23/v0.3/          # 第 III 冊章節檔 (front, ch01–ch12, apxB)
-├── shared/                # 三冊共用文檔與模組
-│   └── book/              # 跨冊共用前頁、共用章節模組與附錄 A（歷屆試題索引）
-├── audit/                 # 歷次版本修正查核日誌與嚴格白名單 (C01–C57)
-├── tools/                 # 自動化檢查器、統計同步與 PDF 編譯工具集
-│   ├── build_pdf.py       # Markdown → 課本風 HTML → Chrome Headless PDF
-│   ├── check_book.py      # 考綱規範、用語、分層與索引自動化檢查器
-│   ├── check_render_integrity.py  # 渲染完整性與字元多重集合驗證工具
-│   └── test_code_blocks.py        # Python 程式碼區塊語法檢測
-├── prompts/               # 撰寫規格指引與排版修正計畫文檔
-├── docs/                  # 專案文檔、策略書與截圖資產
-├── LICENSE                # 雙重授權條款 (CC BY-NC-SA 4.0 + MIT)
-└── README.md              # 專案主說明文件
+├── book/                       # 全系列五冊教科書 Markdown 原始檔
+│   ├── L11/v0.3/               # 初級第 I 冊 (front, ch01–ch09, apxB)
+│   ├── L12/v0.3/               # 初級第 II 冊 (front, ch01–ch07, apxB)
+│   ├── L21/v0.3/               # 中級第 I 冊 (front, ch01–ch09, apxB)
+│   ├── L22/v0.3/               # 中級第 II 冊 (front, ch01–ch13, apxB)
+│   └── L23/v0.3/               # 中級第 III 冊 (front, ch01–ch12, apxB)
+├── shared/                     # 跨冊共用前頁、模組、附錄 A 與檢查規則
+├── sources_extracted/          # 考綱文字與著作權安全官方答案索引 JSON
+├── audit/                      # 歷次查核日誌與嚴格白名單
+├── tools/                      # 自動化查核、統計同步、PDF 與靜態網站編譯工具鏈
+│   ├── recount_stats.py        # 自動統計 5 冊題數與分層比例
+│   ├── check_book.py           # 考綱規範、用語、絕對詞與官方答案精準查核
+│   ├── test_code_blocks.py     # Python 程式碼區塊語法檢測
+│   ├── build_pdf.py            # Markdown → v0.4 編輯部級 HTML → Chrome Headless PDF
+│   ├── build_site.py           # Markdown → 靜態 RWD 互動教科書與測驗網站 (docs/)
+│   ├── check_render_integrity.py  # HTML/PDF 字元多重集合與識別碼完整性驗證
+│   └── scan_page_tails.py      # PDF 頁尾孤立標題掃描器
+├── docs/                       # 靜態互動線上教科書（GitHub Pages 根目錄）與截圖資產
+├── PRODUCT.md                  # 產品定位與目標讀者規範
+├── DESIGN.md                   # 視覺設計系統與 Stitch Token 規格
+├── .impeccable/design.json     # 設計系統元件與色階擴充 Sidecar
+├── LICENSE                     # 雙重授權條款 (CC BY-NC-SA 4.0 + MIT)
+└── README.md                   # 專案主說明文件
 ```
 
 ---
@@ -169,26 +130,30 @@
 ### 環境需求
 - Python 3.10+
 - Google Chrome 或 Microsoft Edge（用於 Headless PDF 輸出）
-- poppler-utils（可選，提供 `pdftotext` 驗證功能）
+- poppler-utils（可選，提供 `pdftotext` 與 `pdfinfo` 驗證功能）
 
 ### 常用指令
 
 ```bash
-# 1. 執行官方考綱嚴格語意與規格檢查（全冊 0 錯誤關卡）
-python -B tools/check_book.py L21 --strict
-python -B tools/check_book.py L22 --strict
-python -B tools/check_book.py L23 --strict
+# 1. 重新計算全五冊統計資料（寫入 book/<VOL>/stats.json）
+python -B tools/recount_stats.py L11 L12 L21 L22 L23
 
-# 2. 執行全書程式碼區塊語法檢查
+# 2. 執行全五冊官方考綱嚴格檢查（0 錯誤、0 未審警告關卡）
+for v in L11 L12 L21 L22 L23; do python -B tools/check_book.py "$v" --strict; done
+
+# 3. 執行全書程式碼區塊語法檢查
 python -B tools/test_code_blocks.py
 
-# 3. 編譯產出單冊 A4 課本風 PDF（輸出至 build/<VOL>/）
-python -B tools/build_pdf.py L21
-python -B tools/build_pdf.py L22
-python -B tools/build_pdf.py L23
+# 4. 編譯全五冊 A4 編輯部級 PDF（輸出至 build/<VOL>/<VOL>_v0.4.pdf）
+python -B tools/build_pdf.py --all
 
-# 4. 驗證渲染文字完整性與 PDF 識別碼
-python -B tools/check_render_integrity.py
+# 5. 驗證五冊渲染字元完整性、PDF 識別碼與零頁尾孤立標題
+python -B tools/check_render_integrity.py L11 L12 L21 L22 L23
+for v in L11 L12 L21 L22 L23; do python -B tools/scan_page_tails.py "build/$v/${v}_v0.4.pdf"; done
+
+# 6. 建置並本地預覽靜態互動線上教科書網站（docs/）
+python -B tools/build_site.py
+python -m http.server 8000 -d docs
 ```
 
 ---
@@ -196,7 +161,7 @@ python -B tools/check_render_integrity.py
 ## 貢獻指南
 
 歡迎社群夥伴共同完善這套開放教材！您可以透過以下方式參與：
-- **回報勘誤**：若發現教材內容、程式碼、公式或試題解析有錯，歡迎提交 [Issue](https://github.com/zero2005x/ipasAI/issues)。
+- **回報勘誤**：若發現教材內容、程式碼、公式或試題解析有誤，歡迎提交 [Issue](https://github.com/zero2005x/ipasAI/issues)。
 - **提供改進建議**：歡迎提交 Pull Request 協助修正文字、補強考點說明或優化編譯工具。
 - **分享學習心得**：歡迎在 GitHub Discussions 或社群分享備考筆記與學習心得。
 

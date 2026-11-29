@@ -226,7 +226,11 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
                  "message": "正式公告試題索引缺失"}]
     found: dict[tuple[str, int], tuple[str, int]] = {}
     section_ids = set(re.findall(r"(?m)^####\s+(\d+\.\d+\.\d+)\s", text))
-    row_re = re.compile(r"^OFFICIAL[-‑–]?(114[-‑–]2|115[-‑–]1)[-‑–]?L2[123][-‑–]?Q(\d{1,2})\s+(114[-‑–]2|115[-‑–]1)\s+([ABCD])\b(.*)$")
+    row_re = re.compile(
+        r"^OFFICIAL[-‑–]?(114[-‑–][24]|115[-‑–][1234])[-‑–]?L(?:1[12]|2[123])[-‑–]?Q(\d{1,2})\s+"
+        r"(114[-‑–][24]|115[-‑–][1234])\s+([ABCD])\b(.*)$"
+    )
+    guide_re = re.compile(r"^\|\s*(GUIDE-L1[12]-[^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([ABCD])[^|]*\|\s*(\d+\.\d+\.\d+)\s*\|$")
     for h in heads:
         nxt = INDEX_NEXT.search(text, h.end())
         body = text[h.end(): nxt.start() if nxt else len(text)]
@@ -235,8 +239,23 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
             s = line.strip()
             if not s or s.startswith("<!--") or s.startswith("###"):
                 continue
+            if s.startswith("| GUIDE-L1"):
+                gm = guide_re.match(s)
+                if not gm:
+                    out.append({"check": "索引完整", "severity": "error",
+                                "volume_page": pdf_page_near(text, h.start()),
+                                "line": line_of(text, h.start()), "found": s[:90],
+                                "should_be": "| GUIDE-L1x-... | 題號 | 頁碼 | 答案 | x.x.x |",
+                                "message": "學習指引練習題列格式無法解析"})
+                elif gm.group(5) not in section_ids:
+                    out.append({"check": "索引完整", "severity": "error",
+                                "volume_page": pdf_page_near(text, h.start()),
+                                "line": line_of(text, h.start()), "found": s[:90],
+                                "should_be": "存在的三級教學段落",
+                                "message": "學習指引練習題指向的段落標題不存在"})
+                continue
             if s.startswith("| OFFICIAL"):
-                # Markdown table row: | ID | 場次 | 官方答案 | 原卷頁次 | 含圖表 | 本書對應段落 |
+                # Markdown table row: | ID | 場次 | 官方答案 | 原卷頁次 | 含圖表/考點摘述 | 本書對應段落 |
                 cells = [c.strip() for c in s.strip("|").split("|")]
                 s = f"{cells[0]} {cells[1] if len(cells) > 1 else ''} {cells[2] if len(cells) > 2 else ''} " \
                     f"本書對應段落：{cells[-1] if len(cells) >= 6 else ''}"
@@ -291,20 +310,26 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
                         "message": "索引列有空欄；規格：『本書對應段落』空白就不能編譯",
                     })
     if vol:
-        expected = {(exam, q) for exam in ("114-2", "115-1") for q in range(1, 51)}
+        is_primary = vol in ("L11", "L12")
+        exams = ("114-4", "115-1", "115-2", "115-3", "115-4") if is_primary else ("114-2", "115-1")
+        expected = {(exam, q) for exam in exams for q in range(1, 51)}
         missing = sorted(expected - set(found))
         if missing:
             out.append({"check": "索引完整", "severity": "error", "volume_page": "?",
                         "line": 1, "found": f"缺 {len(missing)} 題：{missing[:8]}",
-                        "should_be": "兩場次各 50 題", "message": "公告試題索引不足 100 題"})
-        for exam in ("114-2", "115-1"):
-            p = ROOT / "sources_extracted" / f"exam_{exam.replace('-', '_')}_{vol}.txt"
-            if not p.exists():
+                        "should_be": f"{len(exams)} 場次各 50 題", "message": f"公告試題索引不足 {50 * len(exams)} 題"})
+        for exam in exams:
+            json_p = ROOT / "sources_extracted" / f"exam_{exam.replace('-', '_')}_{vol}_answers.json"
+            txt_p = ROOT / "sources_extracted" / f"exam_{exam.replace('-', '_')}_{vol}.txt"
+            answers: dict[int, str] = {}
+            if json_p.exists():
+                payload = json.loads(json_p.read_text(encoding="utf-8"))
+                answers = {int(item["q"]): item["answer"].strip().upper() for item in payload.get("questions", [])}
+            elif txt_p.exists():
+                source = txt_p.read_text(encoding="utf-8").translate(str.maketrans("ＡＢＣＤ", "ABCD"))
+                answers = {int(q): a for a, q in re.findall(r"(?m)^\s*([ABCD])\s+(\d{1,2})\s*[.．]\s*", source)}
+            else:
                 continue
-            # Some official answers are printed as full-width letters (Ａ–Ｄ); normalise first,
-            # otherwise those questions are silently skipped.
-            source = p.read_text(encoding="utf-8").translate(str.maketrans("ＡＢＣＤ", "ABCD"))
-            answers = {int(q): a for a, q in re.findall(r"(?m)^\s*([ABCD])\s+(\d{1,2})\s*[.．]\s*", source)}
             unparsed = [q for q in range(1, 51) if q not in answers]
             if unparsed:
                 out.append({"check": "官方答案", "severity": "error", "volume_page": "?", "line": 1,
@@ -319,15 +344,17 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
     return out
 
 
-def check_source_pages(text: str) -> list[dict]:
-    """章節卡來源列及頁碼須與學習指引頁碼對照表一致。"""
+def check_source_pages(text: str, vol: str | None = None) -> list[dict]:
+    """章節卡來源列及頁碼須與來源規範一致（中級比對學習指引頁碼表；初級確認考綱與 115-4 來源）。"""
     out = []
+    is_primary = vol in ("L11", "L12")
     page_map = {}
-    with (ROOT / "sources_extracted" / "學習指引頁碼對照.csv").open(
-        encoding="utf-8-sig", newline=""
-    ) as stream:
-        for row in csv.DictReader(stream):
-            page_map[row["評鑑內容代碼"]] = row
+    if not is_primary:
+        with (ROOT / "sources_extracted" / "學習指引頁碼對照.csv").open(
+            encoding="utf-8-sig", newline=""
+        ) as stream:
+            for row in csv.DictReader(stream):
+                page_map[row["評鑑內容代碼"]] = row
     chapter_heads = list(re.finditer(r"(?m)^##\s+第\s*\d+\s*章", text))
     for head in chapter_heads:
         card = text[head.end():head.end() + 1200]
@@ -339,11 +366,27 @@ def check_source_pages(text: str) -> list[dict]:
                 "volume_page": pdf_page_near(text, head.start()),
                 "line": line_of(text, head.start()),
                 "found": head.group(0),
-                "should_be": "章節識別卡內的「對應來源」列與實際指引頁碼",
+                "should_be": "章節識別卡內的「對應來源」列",
                 "message": "章節識別卡缺少對應來源列",
             })
             continue
         code = re.search(r"(?m)^\|\s*官方代碼\s*\|\s*(L\d{5})\s*\|", card)
+        if is_primary:
+            if not code or not code.group(1).startswith(vol):
+                out.append({"check": "對應來源", "severity": "error",
+                            "volume_page": pdf_page_near(text, head.start()),
+                            "line": line_of(text, head.start()),
+                            "found": code.group(1) if code else "缺官方代碼",
+                            "should_be": f"{vol}xxx 官方代碼",
+                            "message": "章節識別卡官方代碼不符初級科目"})
+            elif "IPAS-SCOPE-11506" not in source.group(1) or f"IPAS-GUIDE-{vol}" not in source.group(1):
+                out.append({"check": "對應來源", "severity": "error",
+                            "volume_page": pdf_page_near(text, head.start()),
+                            "line": line_of(text, head.start()),
+                            "found": source.group(1).strip()[:90],
+                            "should_be": f"IPAS-SCOPE-11506、IPAS-GUIDE-{vol}（科目頁碼）",
+                            "message": f"初級章節卡缺少 115.06 官方考綱或 IPAS-GUIDE-{vol} 學習指引來源"})
+            continue
         if not code or code.group(1) not in page_map:
             out.append({"check": "對應來源", "severity": "error",
                         "volume_page": pdf_page_near(text, head.start()),
@@ -480,7 +523,7 @@ def main() -> int:
     findings += check_artifacts(text)
     findings += check_handwritten_stats(text)
     findings += check_index_rows(text, args.volume)
-    findings += check_source_pages(text)
+    findings += check_source_pages(text, args.volume)
     findings += check_known_pdf_corruption(text)
 
     apply_allowlist(findings, args.volume)

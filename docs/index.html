@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="經濟部 iPAS AI 應用規劃師（初級 L11/L12 ＋ 中級 L21/L22/L23）開源備考教科書、115 年第 4 次最新考題雙向索引與互動模擬測驗。" />
+  <title>iPAS AI 應用規劃師考綱教科書｜初級＋中級線上閱讀與互動測驗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/site.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要內容</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <button type="button" class="icon-btn mobile-menu-btn" id="btn-sidebar-toggle" aria-label="開啟章節目錄" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <a href="#home" class="brand" id="brand-home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="7" x2="16" y2="7"/><line x1="9" y1="11" x2="14" y2="11"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">iPAS AI 應用規劃師教科書</span>
+          <span class="brand-ver" id="header-ver">v0.4 · 初級＋中級</span>
+        </span>
+      </a>
+    </div>
+
+    <nav class="primary-nav" role="tablist" aria-label="主要功能切換">
+      <button type="button" class="nav-tab is-active" role="tab" aria-selected="true" data-view="home">總覽</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="reader">教材閱讀</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="quiz">互動測驗</button>
+      <button type="button" class="nav-tab" role="tab" aria-selected="false" data-view="official">官方試題索引</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="search-trigger" id="btn-open-search" aria-label="搜尋全書內容">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span class="search-trigger-label">搜尋全書</span>
+        <kbd>/</kbd>
+      </button>
+      <div class="font-controls" role="group" aria-label="字級調整">
+        <button type="button" class="icon-btn" id="btn-font-dec" aria-label="縮小字體" title="縮小字體">A-</button>
+        <button type="button" class="icon-btn" id="btn-font-inc" aria-label="放大字體" title="放大字體">A+</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" aria-label="切換深淺色主題" title="切換深淺色主題">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="read-progress-track" aria-hidden="true"><div class="read-progress-bar" id="read-progress-bar"></div></div>
+
+  <div class="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="書冊與章節導覽">
+      <div class="sidebar-header">
+        <span class="sidebar-title">全系列書冊目錄</span>
+        <button type="button" class="icon-btn sidebar-close-btn" id="btn-sidebar-close" aria-label="關閉目錄">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-progress" id="sidebar-progress"></div>
+      <div class="sidebar-body" id="sidebar-tree"></div>
+    </aside>
+
+    <main class="main-content" id="main-content" tabindex="-1">
+      <!-- HOME VIEW -->
+      <section class="view-pane" id="view-home" aria-label="教科書總覽">
+        <div class="home-container">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <h1 class="hero-title">iPAS AI 應用規劃師考綱教科書</h1>
+              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.06 版評鑑範圍、初／中級官方學習指引暨勘誤表，並整合 <strong>114-4 至 115-4 全系列官方試題對位</strong>。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-primary" id="btn-start-l11">開始閱讀初級 L11</button>
+                <button type="button" class="btn btn-secondary" id="btn-start-quiz">進入互動模擬測驗</button>
+                <button type="button" class="btn btn-ghost" id="btn-start-official">查閱歷屆試題對位</button>
+              </div>
+            </div>
+            <dl class="hero-metrics" id="hero-metrics">
+              <div class="metric-item"><dt>涵蓋冊別</dt><dd id="m-volumes">5 冊</dd></div>
+              <div class="metric-item"><dt>系統章節</dt><dd id="m-chapters">-- 章</dd></div>
+              <div class="metric-item"><dt>原創模擬題</dt><dd id="m-sims">-- 題</dd></div>
+              <div class="metric-item"><dt>官方試題索引</dt><dd id="m-officials">-- 題</dd></div>
+            </dl>
+          </div>
+
+          <section class="home-section" aria-labelledby="sec-primary-vols">
+            <div class="section-head">
+              <h2 id="sec-primary-vols">初級能力鑑定篇（完整對齊官方學習指引與 114-4～115-4 五場試題）</h2>
+              <p>每科 75 分鐘／50 題單選、證書永久有效。完整納入初級官方學習指引、114.04 勘誤表與《人工智慧基本法》、RLM、MCP、SKILL.md、Vibe Coding、LLM-as-a-Judge 及 3 年 TCO 計算。</p>
+            </div>
+            <div class="volume-grid" id="grid-primary"></div>
+          </section>
+
+          <section class="home-section" aria-labelledby="sec-inter-vols">
+            <div class="section-head">
+              <h2 id="sec-inter-vols">中級能力鑑定篇（同步補齊 115-4 新興考點補丁）</h2>
+              <p>每科 90 分鐘／50 題單選（L22／L23 含程式判讀題組），共通必考科 L21 搭配數據分析路線（L22）或機器學習路線（L23），收錄 114-2／115-1 官方對位索引。</p>
+            </div>
+            <div class="volume-grid" id="grid-intermediate"></div>
+          </section>
+
+          <section class="home-section" aria-labelledby="sec-official-resources">
+            <div class="section-head">
+              <h2 id="sec-official-resources">經濟部 iPAS 官方免費學習資源</h2>
+              <p>本書嚴守著作權不轉載官方原題；建議搭配以下官方入口下載原卷 PDF、學習指引、勘誤表與免費課程同步備考。</p>
+            </div>
+            <div class="resource-grid">
+              <a class="resource-card" href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">
+                <span class="resource-tag">官方總入口</span>
+                <h3>iPAS AI 應用規劃師學習資源頁</h3>
+                <p>下載初／中級官方學習指引、勘誤表、歷屆公告試題 PDF 與最新能力鑑定簡章。</p>
+              </a>
+              <a class="resource-card" href="https://eii.nat.gov.tw/aimfg/ai_learning" target="_blank" rel="noopener">
+                <span class="resource-tag">產發署資源</span>
+                <h3>製造業 AI 升級引擎</h3>
+                <p>經濟部產業發展署提供《AI 導入指引》、AI 工具庫、產業案例與人才培訓資訊。</p>
+              </a>
+              <a class="resource-card" href="https://www.smelearning.org.tw/classes_zone.php?zid=45" target="_blank" rel="noopener">
+                <span class="resource-tag">線上課程</span>
+                <h3>中小企業網路大學校 AI 專區</h3>
+                <p>免費 AI 基礎應用線上實戰課程，適合補足各產業導入情境與實務觀念。</p>
+              </a>
+            </div>
+          </section>
+
+          <footer class="site-footer">
+            <p>教材與原創題庫採 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh-hant" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> 授權；編譯與網站程式採 MIT License。本教材為社群自學開源專案，非經濟部 iPAS 官方出版品，不轉載官方公告試題原文。</p>
+            <p class="footer-links">
+              <a href="https://github.com/zero2005x/ipasai" target="_blank" rel="noopener">GitHub 原始碼</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://github.com/zero2005x/ipasai/releases" target="_blank" rel="noopener">下載 A4 印刷版 PDF</a>
+              <span aria-hidden="true">·</span>
+              <a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">iPAS 官方學習資源</a>
+              <span aria-hidden="true">·</span>
+              <span id="footer-date">查核日：中華民國 115 年 11 月 29 日</span>
+            </p>
+          </footer>
+        </div>
+      </section>
+
+      <!-- READER VIEW -->
+      <section class="view-pane" id="view-reader" hidden aria-label="教科書內文閱讀">
+        <div class="reader-layout">
+          <article class="reader-article" id="reader-article">
+            <div class="reader-breadcrumb" id="reader-breadcrumb"></div>
+            <div class="prose-body" id="reader-body"></div>
+            <div class="reader-footer-nav" id="reader-footer-nav"></div>
+          </article>
+          <aside class="page-toc" id="page-toc" aria-label="本章小節導覽">
+            <div class="page-toc-inner">
+              <div class="page-toc-title">本章大綱</div>
+              <nav id="page-toc-list"></nav>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- QUIZ VIEW -->
+      <section class="view-pane" id="view-quiz" hidden aria-label="互動模擬測驗">
+        <div class="operate-container">
+          <div class="operate-header">
+            <h1>互動模擬測驗</h1>
+            <p>收錄全系列五冊原創情境模擬題（含逐項解析與干擾項設計理由），測驗紀錄與錯題本自動儲存於本機瀏覽器。</p>
+          </div>
+          <div class="quiz-controls" id="quiz-setup">
+            <div class="control-grid">
+              <label class="field">
+                <span>選擇冊別</span>
+                <select id="q-vol"></select>
+              </label>
+              <label class="field">
+                <span>選擇章節</span>
+                <select id="q-chap"><option value="ALL">全部章節</option></select>
+              </label>
+              <label class="field">
+                <span>測驗模式</span>
+                <select id="q-mode">
+                  <option value="practice">練習模式（作答後即時顯示詳解）</option>
+                  <option value="exam">計時模擬（交卷後統一計分檢討）</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>抽取題數</span>
+                <select id="q-count">
+                  <option value="10">10 題快速練</option>
+                  <option value="25">25 題半場測</option>
+                  <option value="50">50 題全真模擬</option>
+                  <option value="ALL">全部符合題目</option>
+                </select>
+              </label>
+            </div>
+            <div class="control-bar">
+              <label class="checkbox-label">
+                <input type="checkbox" id="q-wrong-only" />
+                <span>僅練習錯題本題目（目前 <strong id="wrong-count">0</strong> 題）</span>
+              </label>
+              <div class="control-actions">
+                <button type="button" class="btn btn-primary" id="btn-launch-quiz">開始作答</button>
+                <button type="button" class="btn btn-ghost" id="btn-clear-wrong">清空錯題本</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quiz-presets" id="quiz-presets">
+            <h2 class="presets-heading">快速啟動推薦測驗組合</h2>
+            <div class="quiz-presets-grid">
+              <button type="button" class="preset-card" data-preset-vol="L11" data-preset-mode="practice" data-preset-count="10">
+                <span class="vol-pill is-primary">L11 初級</span>
+                <strong>人工智慧基礎概論 10 題速測</strong>
+                <span>即時顯示逐項解析，對齊 115-4 最新考點</span>
+              </button>
+              <button type="button" class="preset-card" data-preset-vol="L12" data-preset-mode="practice" data-preset-count="10">
+                <span class="vol-pill is-primary">L12 初級</span>
+                <strong>生成式 AI 應用與規劃 10 題速測</strong>
+                <span>涵蓋 MCP、SKILL.md、TCO 與防護機制實務</span>
+              </button>
+              <button type="button" class="preset-card" data-preset-vol="L21" data-preset-mode="practice" data-preset-count="25">
+                <span class="vol-pill">L21 中級</span>
+                <strong>共通必考科 25 題半場精練</strong>
+                <span>檢核 NLP、CV、生成式 AI 與系統部署能力</span>
+              </button>
+              <button type="button" class="preset-card" data-preset-vol="ALL" data-preset-mode="exam" data-preset-count="25">
+                <span class="vol-pill">全科模擬</span>
+                <strong>跨冊 25 題計時全真模擬考</strong>
+                <span>不顯示即時答案，交卷計分並收錄錯題本</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="quiz-stage" id="quiz-stage" hidden></div>
+        </div>
+      </section>
+
+      <!-- OFFICIAL INDEX VIEW -->
+      <section class="view-pane" id="view-official" hidden aria-label="官方試題雙向索引查詢">
+        <div class="operate-container">
+          <div class="operate-header">
+            <h1>官方公告試題雙向索引</h1>
+            <p>嚴守著作權規範，不轉載官方題幹與選項全文；完整收錄初級 <strong>114-4～115-4（500 題）</strong>與中級 <strong>114-2／115-1（300 題）</strong>共 800 題，可依場次、科目或關鍵字反查官方答案、原卷頁次，並一鍵跳至教科書對應章節精讀。</p>
+          </div>
+          <div class="filter-bar">
+            <label class="field field-grow">
+              <span>關鍵字搜尋（題號、考點摘述、章節）</span>
+              <input type="search" id="off-query" placeholder="例如：MCP、SKILL.md、RLM、TCO、基本法、Q34..." />
+            </label>
+            <label class="field">
+              <span>考試場次</span>
+              <select id="off-exam">
+                <option value="ALL">全部場次</option>
+                <option value="115-4">115-4（初級 115.11.07）</option>
+                <option value="115-3">115-3（初級 115.08.15）</option>
+                <option value="115-2">115-2（初級 115.05.16）</option>
+                <option value="115-1">115-1（初級 115.03.21／中級 115.05.23）</option>
+                <option value="114-4">114-4（初級 114.11.01）</option>
+                <option value="114-2">114-2（中級 114.11.20 公告）</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>考科冊別</span>
+              <select id="off-vol">
+                <option value="ALL">全部冊別</option>
+                <option value="L11">L11 人工智慧基礎概論</option>
+                <option value="L12">L12 生成式 AI 應用與規劃</option>
+                <option value="L21">L21 人工智慧技術應用與規劃</option>
+                <option value="L22">L22 大數據處理分析與應用</option>
+                <option value="L23">L23 機器學習技術與應用</option>
+              </select>
+            </label>
+          </div>
+          <div class="result-meta" id="off-meta" aria-live="polite"></div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>題目 ID</th>
+                  <th>場次</th>
+                  <th>科目</th>
+                  <th>答案</th>
+                  <th>頁次</th>
+                  <th>核心考點摘述</th>
+                  <th>對應教材</th>
+                </tr>
+              </thead>
+              <tbody id="off-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SEARCH DIALOG -->
+  <dialog class="search-dialog" id="search-dialog" aria-label="全書快速搜尋">
+    <div class="search-dialog-head">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="global-search-input" placeholder="輸入概念、名詞、法規或題號（如 Context Rot、MCP、TCO、LoRA）..." autocomplete="off" />
+      <button type="button" class="icon-btn" id="btn-close-search" aria-label="關閉搜尋">Esc</button>
+    </div>
+    <div class="search-dialog-results" id="global-search-results" aria-live="polite"></div>
+  </dialog>
+
+  <script src="assets/site.js" defer></script>
+</body>
+</html>

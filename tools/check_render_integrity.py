@@ -2,17 +2,7 @@
 """Verify rendering integrity between source Markdown and compiled HTML / PDF.
 
 Usage:
-    python -B tools/check_render_integrity.py [L21|L22|L23]
-
-Checks:
-1. Simulation questions:
-   - Each chapter's answers count in "模擬題解答與解析" == number of "#### 模擬題" in that chapter.
-   - "答案與逐項解析" does not appear inside any sim-card.
-2. ID integrity in PDF:
-   - pdftotext output must preserve all OFFICIAL, GUIDE, and ERR IDs without hyphen breaks.
-3. Character multiset integrity:
-   - Character counts between expanded Markdown and compiled HTML must match,
-     with differences strictly limited to the documented whitelist.
+    python -B tools/check_render_integrity.py [L11 L12 L21 L22 L23] [--draft]
 """
 from __future__ import annotations
 
@@ -26,11 +16,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from book_files import read_expanded, render_stats, volume_files
-from recount_stats import recount
+from book_files import read_expanded, render_stats, volume_dir, volume_files  # noqa: E402
+from recount_stats import recount  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
+
+ALL_VOLUMES = ("L11", "L12", "L21", "L22", "L23")
 
 
 def check_sim_counts(vol: str, html_text: str) -> tuple[bool, list[str]]:
@@ -39,13 +31,13 @@ def check_sim_counts(vol: str, html_text: str) -> tuple[bool, list[str]]:
     stats = recount(vol)
     files = volume_files(vol)
 
-    # Check no "答案與逐項解析" in any sim-card
-    cards = re.findall(r'<div class="sim-card">.*?</div>\s*</div>', html_text, re.S)
+    cards = re.findall(r'<div class="sim-card">.*?<!-- /sim-card -->', html_text, re.S)
+    if not cards:
+        cards = re.findall(r'<div class="sim-card">.*?</div>\s*</div>', html_text, re.S)
     for idx, card in enumerate(cards):
         if "答案與逐項解析" in card:
             errors.append(f"Card {idx+1} contains '答案與逐項解析'!")
 
-    # Check per-chapter counts by splitting on '<div class="chapter">'
     ch_blocks = html_text.split('<div class="chapter">')[1:]
     if len(ch_blocks) != len(files):
         errors.append(f"Chapter block count mismatch: {len(ch_blocks)} in HTML vs {len(files)} files")
@@ -54,10 +46,8 @@ def check_sim_counts(vol: str, html_text: str) -> tuple[bool, list[str]]:
         raw_md = render_stats(read_expanded(f), stats)
         sim_matches = re.findall(r'^####\s*模擬題\s*(SIM-[^\s\n]+)', raw_md, re.M)
         num_sims = len(sim_matches)
-
         ans_items = re.findall(r'<div class="sim-ans-item">', block)
         num_ans = len(ans_items)
-
         if num_sims != num_ans:
             errors.append(f"{f.name}: {num_sims} questions in MD but {num_ans} answers in HTML")
 
@@ -74,9 +64,9 @@ def check_pdf_ids(vol: str, pdf_path: Path) -> tuple[bool, list[str]]:
     files = volume_files(vol)
 
     id_patterns = [
-        re.compile(r'\b(OFFICIAL-\d{3}-\d-L2\d-Q\d\d)\b'),
-        re.compile(r'\b(GUIDE-L2\d-\d-\d\d)\b'),
-        re.compile(r'\b(ERR-1150410-\d\d)\b'),
+        re.compile(r'\b(OFFICIAL-\d{3}-\d-L[12]\d-Q\d\d)\b'),
+        re.compile(r'\b(GUIDE-L[12]\d-\d+(?:\.\d+)?-\d\d)\b'),
+        re.compile(r'\b(ERR-(?:1150410|11404|PRI)-\d\d)\b'),
     ]
 
     expected_counts: dict[str, int] = {}
@@ -110,7 +100,7 @@ def check_pdf_ids(vol: str, pdf_path: Path) -> tuple[bool, list[str]]:
 
 
 def check_character_multiset(vol: str, html_text: str) -> tuple[bool, list[str]]:
-    """Compare character multiset between source Markdown and compiled HTML with whitelist."""
+    """Compare CJK character multiset between source Markdown and compiled HTML with whitelist."""
     errors = []
     stats = recount(vol)
     files = volume_files(vol)
@@ -127,21 +117,21 @@ def check_character_multiset(vol: str, html_text: str) -> tuple[bool, list[str]]
             num_sims += len(sims)
             num_ch_with_sims += 1
 
-    html_no_cover = re.sub(r'<div class="cover">.*?</div>\s*<div class="pagebreak"></div>', '', html_text, flags=re.S)
-    body_match = re.search(r'<body[^>]*>(.*)</body>', html_no_cover, re.S)
+    cleaned = re.sub(r'<!-- cover-start -->.*?<!-- cover-end -->', '', html_text, flags=re.S)
+    cleaned = re.sub(r'<!-- toc-start -->.*?<!-- toc-end -->', '', cleaned, flags=re.S)
+    cleaned = re.sub(r'<div class="cover">.*?</div>\s*<div class="pagebreak"></div>', '', cleaned, flags=re.S)
+    body_match = re.search(r'<body[^>]*>(.*)</body>', cleaned, re.S)
     if not body_match:
         return (False, ["Could not find <body> in HTML"])
     body_html = body_match.group(1)
+    # Remove inline SVG markup before extracting text
+    body_html = re.sub(r'<svg\b[^>]*>.*?</svg>', '', body_html, flags=re.S)
     plain_html = html.unescape(re.sub(r'<[^>]+>', '', body_html))
 
     cjk_re = re.compile(r'[\u4e00-\u9fff]')
     c_md = Counter(cjk_re.findall(all_md))
     c_html = Counter(cjk_re.findall(plain_html))
 
-    # Whitelist additions to HTML:
-    # 1. "解答見本章末" * num_sims
-    # 2. "模擬題解答與解析" * num_ch_with_sims
-    # 3. Repeated SET group titles in answers section ("題組 SET-...")
     expected_added = Counter()
     for _ in range(num_sims):
         expected_added.update(cjk_re.findall("解答見本章末"))
@@ -150,11 +140,9 @@ def check_character_multiset(vol: str, html_text: str) -> tuple[bool, list[str]]
     sets_in_vol = re.findall(r'^####\s*題組\s*(SET-[^\n]+)', all_md, re.M)
     for s in sets_in_vol:
         expected_added.update(cjk_re.findall(f"題組 {s}"))
+    # Chapter headers emit an inline chapter-num badge "第 N 章" in addition to the title?
+    # Keep chapter header text strictly 1:1 with source "第 N 章 <name>" so 0 extra CJK chars are added!
 
-
-    # Whitelist subtractions from MD:
-    # 1. Duplicate "模擬題" on meta lines (num_sims times)
-    # 2. "答案與逐項解析" on each question (num_sims times)
     expected_removed = Counter()
     for _ in range(num_sims):
         expected_removed.update(cjk_re.findall("模擬題"))
@@ -172,45 +160,35 @@ def check_character_multiset(vol: str, html_text: str) -> tuple[bool, list[str]]
     return (len(errors) == 0, errors)
 
 
-def verify_volume(vol: str) -> bool:
+def verify_volume(vol: str, draft: bool = False) -> bool:
     print(f"=== Verifying {vol} ===")
     outdir = ROOT / "build" / vol
-    stem = f"{vol}_v0.3_校訂稿"
-    html_path = outdir / f"{stem}.html"
-    pdf_path = outdir / f"{stem}.pdf"
+    candidates = [f"{vol}_v0.4_校訂稿", f"{vol}_v0.4", f"{vol}_v0.3_校訂稿", f"{vol}_v0.3"]
+    if draft:
+        candidates = [f"{vol}_v0.4_校訂稿", f"{vol}_v0.3_校訂稿"]
+    html_path = None
+    pdf_path = None
+    for stem in candidates:
+        hp = outdir / f"{stem}.html"
+        if hp.exists():
+            html_path = hp
+            pdf_path = outdir / f"{stem}.pdf"
+            break
 
-    if not html_path.exists():
-        print(f"ERROR: {html_path} does not exist. Run build_pdf.py first.")
+    if not html_path:
+        print(f"ERROR: No compiled HTML found in {outdir}. Run build_pdf.py first.")
         return False
 
     html_text = html_path.read_text(encoding="utf-8")
 
-    # Check 1: Sim counts
     ok1, errs1 = check_sim_counts(vol, html_text)
-    if ok1:
-        print(f"  [OK] Simulation questions and answers count verified.")
-    else:
-        print(f"  [FAIL] Sim counts check failed:")
-        for e in errs1:
-            print(f"    - {e}")
+    print("  [OK] Simulation questions and answers count verified." if ok1 else "  [FAIL] Sim counts:\n    - " + "\n    - ".join(errs1))
 
-    # Check 2: Character multiset
     ok2, errs2 = check_character_multiset(vol, html_text)
-    if ok2:
-        print(f"  [OK] Character multiset integrity verified (whitelist exact match).")
-    else:
-        print(f"  [FAIL] Character multiset check failed:")
-        for e in errs2:
-            print(f"    - {e}")
+    print("  [OK] Character multiset integrity verified (whitelist exact match)." if ok2 else "  [FAIL] Multiset:\n    - " + "\n    - ".join(errs2))
 
-    # Check 3: PDF IDs
     ok3, errs3 = check_pdf_ids(vol, pdf_path)
-    if ok3:
-        print(f"  [OK] PDF IDs verified intact via pdftotext.")
-    else:
-        print(f"  [FAIL] PDF IDs check failed:")
-        for e in errs3:
-            print(f"    - {e}")
+    print("  [OK] PDF IDs verified intact via pdftotext." if ok3 else "  [FAIL] PDF IDs:\n    - " + "\n    - ".join(errs3))
 
     success = ok1 and ok2 and ok3
     print(f"Result for {vol}: {'PASS' if success else 'FAIL'}\n")
@@ -219,12 +197,14 @@ def verify_volume(vol: str) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("volumes", nargs="*", default=["L21", "L22", "L23"])
+    ap.add_argument("volumes", nargs="*", default=[])
+    ap.add_argument("--draft", action="store_true")
     args = ap.parse_args()
+    vols = args.volumes or [v for v in ALL_VOLUMES if volume_dir(v).exists()]
 
     all_ok = True
-    for v in args.volumes:
-        if not verify_volume(v):
+    for v in vols:
+        if not verify_volume(v, draft=args.draft):
             all_ok = False
     return 0 if all_ok else 1
 
