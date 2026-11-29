@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
-"""Compile a volume's v0.3 Markdown into an HTML intermediate, then a PDF.
+"""Compile a volume's Markdown sources into an editorial A4 textbook HTML & PDF.
 
-    python3 tools/build_pdf.py L21            # -> build/L21/L21_v0.3.pdf
-    python3 tools/build_pdf.py L21 --draft  # -> clearly labelled review PDF
-    python3 tools/build_pdf.py L21 --html-only
+    python3 tools/build_pdf.py L11            # -> build/L11/L11_v0.4.pdf
+    python3 tools/build_pdf.py L21 --draft    # -> build/L21/L21_v0.4_校訂稿.pdf
+    python3 tools/build_pdf.py L12 --html-only
+    python3 tools/build_pdf.py --all
 
-Pipeline: book/<VOL>/v0.3/*.md -> HTML (+ CSS) -> WeasyPrint/Chrome -> PDF
+Pipeline: book/<VOL>/v0.3/*.md -> Editorial HTML (+ Print CSS + SVG Icons + TOC) -> Chrome/WeasyPrint -> A4 PDF
 
-The HTML/CSS is print-oriented (A4, page numbers). WeasyPrint is preferred
-when present; Chrome or Edge headless is used on Windows without WeasyPrint.
-
-The check_book gate blocks ordinary output when unresolved errors remain.
---draft writes separate, visibly labelled review files while preserving that
-release gate.
+Design System (Impeccable / Frontend Design / UI/UX Pro Max):
+- Restrained editorial book typography (Noto Serif TC body + Noto Sans TC headings + DejaVu Sans Mono).
+- Series palette: Deep Academic Indigo (#233F6B) for Primary (L11/L12); Deep Harbor Teal (#0F5C6E) for Intermediate (L21/L22/L23).
+- Zero system emojis (uniform-stroke inline SVGs), zero repetitive left-bar rounded boxes, scoped .learning-goals <ol>,
+  auto-generated Table of Contents, structured cover page, grayscale-legible >= 4.5:1 contrast.
 """
 from __future__ import annotations
 
 import argparse
 import html
-import json
 import math
 import re
 import subprocess
@@ -26,538 +25,756 @@ import sys
 import unicodedata
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from book_files import read_expanded, render_stats, volume_files  # noqa: E402
+from book_files import read_expanded, render_stats, volume_dir, volume_files  # noqa: E402
 
-# 字型堆疊：Noto CJK TC 優先，其次回退到系統既有字型。
-BODY_CJK = "Noto Serif TC"    # 正文用襯線（可長時間閱讀）
-HEAD_CJK = "Noto Sans TC"     # 標題用黑體
-BODY_LATIN = "DejaVu Serif"       # 拉丁與數字（含數學符號）
+BOOK_VERSION = "v0.4"
+REVIEW_DATE = "中華民國 115 年 11 月 28 日"
+
+VOLUME_META = {
+    "L11": {
+        "level": "初級",
+        "track": "初級第 I 冊｜必考科目一",
+        "title": "人工智慧基礎概論",
+        "full_title": "iPAS AI應用規劃師（初級）考綱教科書　初級第 I 冊（L11）",
+        "short_header": "初級第 I 冊（L11）人工智慧基礎概論",
+        "primary": "#233F6B",
+        "primary_deep": "#182D4F",
+        "primary_tint": "#EDF2F8",
+        "primary_border": "#C5D4E8",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜整合 115 年第 4 次公告試題",
+    },
+    "L12": {
+        "level": "初級",
+        "track": "初級第 II 冊｜必考科目二",
+        "title": "生成式 AI 應用與規劃",
+        "full_title": "iPAS AI應用規劃師（初級）考綱教科書　初級第 II 冊（L12）",
+        "short_header": "初級第 II 冊（L12）生成式 AI 應用與規劃",
+        "primary": "#233F6B",
+        "primary_deep": "#182D4F",
+        "primary_tint": "#EDF2F8",
+        "primary_border": "#C5D4E8",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜整合 115 年第 4 次公告試題",
+    },
+    "L21": {
+        "level": "中級",
+        "track": "中級第 I 冊｜共通必考科目",
+        "title": "人工智慧技術應用與規劃",
+        "full_title": "iPAS AI應用規劃師（中級）考綱教科書　第 I 冊（L21）",
+        "short_header": "中級第 I 冊（L21）人工智慧技術應用與規劃",
+        "primary": "#0F5C6E",
+        "primary_deep": "#0A4250",
+        "primary_tint": "#EBF4F6",
+        "primary_border": "#BDD8DE",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1 索引與 115-4 新考點",
+    },
+    "L22": {
+        "level": "中級",
+        "track": "中級第 II 冊｜數據分析專業路線",
+        "title": "大數據處理分析與應用",
+        "full_title": "iPAS AI應用規劃師（中級）考綱教科書　第 II 冊（L22）",
+        "short_header": "中級第 II 冊（L22）大數據處理分析與應用",
+        "primary": "#0F5C6E",
+        "primary_deep": "#0A4250",
+        "primary_tint": "#EBF4F6",
+        "primary_border": "#BDD8DE",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1 索引與 115-4 新考點",
+    },
+    "L23": {
+        "level": "中級",
+        "track": "中級第 III 冊｜機器學習專業路線",
+        "title": "機器學習技術與應用",
+        "full_title": "iPAS AI應用規劃師（中級）考綱教科書　第 III 冊（L23）",
+        "short_header": "中級第 III 冊（L23）機器學習技術與應用",
+        "primary": "#0F5C6E",
+        "primary_deep": "#0A4250",
+        "primary_tint": "#EBF4F6",
+        "primary_border": "#BDD8DE",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1 索引與 115-4 新考點",
+    },
+}
+
+BODY_CJK = "Noto Serif TC"
+HEAD_CJK = "Noto Sans TC"
+BODY_LATIN = "DejaVu Serif"
 HEAD_LATIN = "DejaVu Sans"
 MONO = "DejaVu Sans Mono"
 
-BODY_STACK = f'"{BODY_CJK}", "{BODY_LATIN}", "Droid Sans Fallback", serif'
-HEAD_STACK = f'"{HEAD_CJK}", "{HEAD_LATIN}", "Droid Sans Fallback", sans-serif'
-MONO_STACK = f'"{MONO}", monospace'
+BODY_STACK = f'"{BODY_CJK}", "{BODY_LATIN}", "Microsoft JhengHei", serif'
+HEAD_STACK = f'"{HEAD_CJK}", "{HEAD_LATIN}", "Microsoft JhengHei", sans-serif'
+MONO_STACK = f'"{MONO}", Consolas, monospace'
 
-CSS = """
+# Uniform-stroke inline SVG icons (zero system emojis, crisp in vector PDF & grayscale print)
+CALLOUT_SVGS = {
+    "trap": '<svg class="callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    "key": '<svg class="callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+    "tip": '<svg class="callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+    "ext": '<svg class="callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    "note": '<svg class="callout-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+}
+
+
+def build_css(meta: dict) -> str:
+    return """
 @page {
   size: A4;
-  margin: 20mm 18mm 18mm 18mm;
-  @bottom-center { content: counter(page); font-size: 9pt; color: #667085; font-family: %(head)s; }
-  @top-right { content: string(book-title); font-size: 8pt; color: #667085; font-family: %(head)s; }
+  margin: 22mm 18mm 20mm 18mm;
+  @top-left {
+    content: "%(short_header)s";
+    font-size: 8pt;
+    color: #52606D;
+    font-family: %(head)s;
+    border-bottom: 0.4pt solid #D9E2EC;
+    padding-bottom: 2mm;
+    margin-bottom: 3mm;
+  }
+  @top-right {
+    content: "iPAS AI 應用規劃師考綱教科書 %(version)s";
+    font-size: 8pt;
+    color: #52606D;
+    font-family: %(head)s;
+    border-bottom: 0.4pt solid #D9E2EC;
+    padding-bottom: 2mm;
+    margin-bottom: 3mm;
+  }
+  @bottom-center {
+    content: "— " counter(page) " —";
+    font-size: 8.5pt;
+    color: #52606D;
+    font-family: %(head)s;
+    font-variant-numeric: tabular-nums;
+  }
 }
-@page :first { @top-right { content: none; } @bottom-center { content: none; } }
+@page :first {
+  margin: 20mm 18mm 18mm 18mm;
+  @top-left { content: none; border-bottom: none; }
+  @top-right { content: none; border-bottom: none; }
+  @bottom-center { content: none; }
+}
 
 :root {
-  --primary: #0F5C6E;
-  --primary-light: #EAF3F5;
-  --danger: #B42318;
-  --danger-light: #FDECEA;
-  --success: #1E7B4F;
-  --success-light: #E8F5EE;
-  --amber: #B45309;
-  --amber-light: #FFF4E5;
-  --gray: #667085;
-  --gray-light: #F8F9FA;
-  --body-font: %(body)s;
-  --head-font: %(head)s;
-  --mono-font: %(mono)s;
+  --primary: %(primary)s;
+  --primary-deep: %(primary_deep)s;
+  --primary-tint: %(primary_tint)s;
+  --primary-border: %(primary_border)s;
+  --ink: #17202A;
+  --ink-secondary: #435261;
+  --ink-muted: #5C6B7A;
+  --paper: #FFFFFF;
+  --surface: #F7F9FA;
+  --hairline: #D4DDE5;
+  --danger: #9B1C1C;
+  --danger-tint: #FDF2F2;
+  --danger-border: #E8B8B8;
+  --success: #166534;
+  --success-tint: #F0F9F4;
+  --success-border: #B5DFC5;
+  --amber: #9A4A06;
+  --amber-tint: #FEF8EE;
+  --amber-border: #E8CA9B;
+  --slate: #475569;
+  --slate-tint: #F4F6F8;
+  --slate-border: #CBD5E1;
 }
+
+* { box-sizing: border-box; }
 
 html {
   font-family: %(body)s;
-  font-size: 10.5pt;
-  line-height: 1.75;
-  color: #1D2939;
+  font-size: 10.2pt;
+  line-height: 1.74;
+  color: var(--ink);
   text-align: justify;
+  font-variant-numeric: tabular-nums;
 }
-body { margin: 0; }
+body { margin: 0; background: var(--paper); }
 
+/* Editorial Cover Page */
+.cover-page {
+  min-height: 245mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10mm 0 4mm 0;
+}
+.cover-top-rule {
+  height: 3pt;
+  background: var(--primary);
+  width: 100%%;
+  margin-bottom: 14mm;
+}
+.cover-track {
+  font-family: %(head)s;
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.08em;
+  margin-bottom: 5mm;
+}
+.cover-series {
+  font-family: %(head)s;
+  font-size: 13pt;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  margin: 0 0 3mm 0;
+}
+.cover-main-title {
+  font-family: %(head)s;
+  font-size: 28pt;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  margin: 0 0 5mm 0;
+  letter-spacing: -0.01em;
+}
+.cover-vol-code {
+  display: inline-block;
+  font-family: %(head)s;
+  font-size: 11pt;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--primary);
+  padding: 1.4mm 4mm;
+  border-radius: 1mm;
+  margin-bottom: 8mm;
+}
+.cover-subtitle {
+  font-family: %(body)s;
+  font-size: 11pt;
+  color: var(--ink-secondary);
+  line-height: 1.65;
+  max-width: 135mm;
+  margin: 0;
+}
+.cover-meta-box {
+  border-top: 1.2pt solid var(--ink);
+  border-bottom: 0.6pt solid var(--hairline);
+  padding: 5mm 0;
+  margin-top: 18mm;
+}
+.cover-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5mm;
+  margin-bottom: 4mm;
+}
+.cover-stat-label {
+  font-family: %(head)s;
+  font-size: 8pt;
+  color: var(--ink-muted);
+  margin-bottom: 1mm;
+}
+.cover-stat-val {
+  font-family: %(head)s;
+  font-size: 13pt;
+  font-weight: 700;
+  color: var(--primary);
+}
+.cover-footnote {
+  font-family: %(head)s;
+  font-size: 8.5pt;
+  color: var(--ink-muted);
+  line-height: 1.65;
+  border-top: 0.5pt solid var(--hairline);
+  padding-top: 3.5mm;
+}
+
+/* Auto Table of Contents */
+.toc-page {
+  page-break-before: always;
+  break-before: page;
+}
+.toc-heading {
+  font-family: %(head)s;
+  font-size: 18pt;
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 1.5pt solid var(--primary);
+  padding-bottom: 2.5mm;
+  margin: 0 0 5mm 0;
+}
+.toc-group-label {
+  font-family: %(head)s;
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 4.5mm 0 1.8mm 0;
+  letter-spacing: 0.04em;
+}
+.toc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1.4mm 0;
+  border-bottom: 0.4pt dotted #CBD5E1;
+  font-family: %(head)s;
+  font-size: 9.8pt;
+  color: var(--ink);
+}
+.toc-code {
+  font-family: %(mono)s;
+  font-size: 8.5pt;
+  color: var(--primary);
+  font-weight: 700;
+  margin-right: 2.5mm;
+  min-width: 15mm;
+  display: inline-block;
+}
+.toc-meta {
+  font-size: 8.3pt;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  margin-left: 3mm;
+}
+
+/* Headings & Rhythm (more space above than below) */
 h1, h2, h3, h4, h5, h6 {
   font-family: %(head)s;
-  line-height: 1.4;
+  line-height: 1.38;
   text-align: left;
-  color: #1D2939;
-}
-h1 { string-set: book-title content(); font-size: 20pt; margin: 0 0 4mm 0; color: #0F5C6E; }
-h2 {
-  font-size: 16pt;
-  border-bottom: 1.5pt solid #0F5C6E;
-  padding-bottom: 1.5mm;
-  margin: 0 0 4mm 0;
-  page-break-after: avoid;
-  break-after: avoid;
+  color: var(--ink);
 }
 .chapter { page-break-before: always; break-before: page; }
 
-/* Chapter & Front Header */
 .chapter-header {
-  margin: 6mm 0 5mm 0;
+  margin: 2mm 0 5.5mm 0;
+  padding-bottom: 3mm;
+  border-bottom: 1.6pt solid var(--primary);
   page-break-after: avoid;
   break-after: avoid;
 }
-.chapter-num {
-  font-family: %(head)s;
-  font-size: 11pt;
-  font-weight: bold;
-  letter-spacing: 2px;
-  color: #0F5C6E;
-  margin-bottom: 1.5mm;
-}
 .chapter-title {
-  font-size: 17pt;
-  font-weight: bold;
-  color: #1D2939;
-  border-bottom: none;
-  padding-bottom: 0;
-  margin: 0 0 2.5mm 0;
+  font-size: 17.5pt;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  border: none;
+  padding: 0;
+  letter-spacing: -0.01em;
 }
-.chapter-bar {
-  height: 2.5pt;
-  background: #0F5C6E;
-  border-radius: 1pt;
-  margin-bottom: 4mm;
+.chapter-title .ch-lead {
+  color: var(--primary);
+  margin-right: 1.5mm;
 }
+
 .front-header {
-  margin: 6mm 0 4mm 0;
+  margin: 2mm 0 5mm 0;
+  padding-bottom: 2.2mm;
+  border-bottom: 1.2pt solid var(--primary);
   page-break-after: avoid;
   break-after: avoid;
 }
 .front-title {
-  font-size: 15pt;
-  font-weight: bold;
-  color: #0F5C6E;
-  border-bottom: 1.5pt solid #0F5C6E;
-  padding-bottom: 1.5mm;
-  margin: 0 0 3mm 0;
+  font-size: 15.5pt;
+  font-weight: 700;
+  color: var(--primary-deep);
+  margin: 0;
+  border: none;
+  padding: 0;
 }
 
 h3 {
-  font-size: 13pt;
-  margin: 6mm 0 2.5mm 0;
-  padding-left: 2.5mm;
-  border-left: 3pt solid #0F5C6E;
+  font-size: 12.6pt;
+  font-weight: 700;
+  margin: 7mm 0 2.5mm 0;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.8pt solid var(--primary-border);
+  color: var(--primary-deep);
   page-break-after: avoid;
   break-after: avoid;
 }
 h3.h3-trap {
-  border-left-color: #B42318;
-  color: #B42318;
+  border-bottom-color: var(--danger-border);
+  color: var(--danger);
 }
 h3.h3-gov {
-  border-left-color: #0F5C6E;
-  color: #0F5C6E;
+  border-bottom-color: var(--primary-border);
+  color: var(--primary);
 }
+
 h4 {
-  font-size: 11.5pt;
-  margin: 5mm 0 2mm 0;
-  color: #1D2939;
+  font-size: 11.2pt;
+  font-weight: 700;
+  margin: 5.5mm 0 1.8mm 0;
+  color: var(--ink);
   page-break-after: avoid;
   break-after: avoid;
 }
-h4 .badge {
-  margin-left: 2mm;
+h4 .badge { margin-left: 2mm; }
+h5 {
+  font-size: 10.4pt;
+  font-weight: 700;
+  margin: 4mm 0 1.5mm 0;
+  color: var(--ink-secondary);
+  page-break-after: avoid;
+  break-after: avoid;
 }
 
 p, li { orphans: 2; widows: 2; margin: 0 0 2.2mm 0; }
-ul, ol { margin: 1.5mm 0 2.5mm 0; padding-left: 6mm; }
-li { text-align: left; margin-bottom: 1mm; }
+ul, ol { margin: 1.5mm 0 2.8mm 0; padding-left: 6mm; }
+li { text-align: left; margin-bottom: 1.1mm; }
+
+/* Fixed highlight item: clean block alignment, no bullet-inside-box collision */
 li.li-highlight {
-  background: #FFF9E6;
-  border-left: 2pt solid #B45309;
-  padding: 1mm 2.5mm;
-  border-radius: 0.8mm;
-  list-style-position: inside;
+  list-style: none;
+  margin-left: -4.5mm;
+  margin-top: 1.6mm;
+  margin-bottom: 1.8mm;
+  padding: 1.8mm 3mm;
+  background: var(--amber-tint);
+  border: 0.6pt solid var(--amber-border);
+  border-radius: 1mm;
+  color: var(--ink);
+  line-height: 1.68;
+}
+li.li-highlight strong:first-child {
+  color: var(--amber);
 }
 
-/* Learning goals */
+/* Scoped Learning Goals ONLY (no longer hijacks general numbered lists) */
 ol.learning-goals {
-  background: #F8FAFB;
-  border-left: 2.5pt solid #0F5C6E;
-  padding: 2.5mm 3.5mm 2.5mm 7mm;
-  border-radius: 0 1.5mm 1.5mm 0;
-  margin: 2mm 0 4mm 0;
+  background: var(--surface);
+  border: 0.6pt solid var(--hairline);
+  border-top: 1.8pt solid var(--primary);
+  padding: 3mm 4mm 2.5mm 8mm;
+  border-radius: 0.8mm;
+  margin: 2mm 0 4.5mm 0;
 }
 ol.learning-goals li {
-  margin-bottom: 1.5mm;
-  color: #344054;
+  margin-bottom: 1.3mm;
+  color: var(--ink-secondary);
 }
+ol.learning-goals li:last-child { margin-bottom: 0; }
 
 /* Tables */
 table {
   border-collapse: collapse;
   width: 100%%;
-  margin: 3.5mm 0;
-  font-size: 9.5pt;
+  margin: 3.5mm 0 4.5mm 0;
+  font-size: 9.3pt;
   page-break-inside: avoid;
   break-inside: avoid;
 }
-table.long-table {
-  page-break-inside: auto;
-  break-inside: auto;
-}
-table.long-table tr {
-  page-break-inside: avoid;
-  break-inside: avoid;
-}
-table.index-table {
-  font-size: 9pt;
-}
+table.long-table { page-break-inside: auto; break-inside: auto; }
+table.long-table tr { page-break-inside: avoid; break-inside: avoid; }
+table.index-table { font-size: 8.6pt; }
 th, td {
-  border: 0.5pt solid #D0D5DD;
-  padding: 1.5mm 2mm;
+  border: 0.5pt solid #CBD5E1;
+  padding: 1.6mm 2.2mm;
   text-align: left;
   vertical-align: top;
-  line-height: 1.5;
+  line-height: 1.52;
 }
 th {
-  background: #EAF3F5;
-  color: #0F5C6E;
+  background: var(--primary-tint);
+  color: var(--primary-deep);
   font-family: %(head)s;
-  font-weight: bold;
-  border-bottom: 1.5pt solid #0F5C6E;
+  font-weight: 700;
+  border-bottom: 1.2pt solid var(--primary);
 }
-tbody tr:nth-child(even) td {
-  background: #F8FAFB;
-}
+tbody tr:nth-child(even) td { background: #FAFBFD; }
 caption {
   font-family: %(head)s;
-  font-size: 10pt;
-  font-weight: bold;
-  color: #0F5C6E;
+  font-size: 9.6pt;
+  font-weight: 700;
+  color: var(--primary-deep);
   text-align: left;
   margin-bottom: 1.5mm;
 }
-.nowrap {
-  white-space: nowrap;
-}
+.nowrap { white-space: nowrap; }
 
 /* Info card table (章節識別卡) */
 table.info-card-table {
-  border: 1pt solid #D0D5DD;
-  border-radius: 1.5mm;
-  overflow: hidden;
-  margin: 2mm 0 4mm 0;
+  border: 0.75pt solid var(--primary-border);
+  margin: 2mm 0 4.5mm 0;
 }
-table.info-card-table thead {
-  display: none;
-}
+table.info-card-table thead { display: none; }
 table.info-card-table td:first-child {
   width: 22%%;
-  background: #EAF3F5;
-  color: #0F5C6E;
+  background: var(--primary-tint);
+  color: var(--primary-deep);
   font-family: %(head)s;
-  font-weight: bold;
+  font-weight: 700;
   white-space: nowrap;
-  border-right: 1pt solid #E4E7EC;
+  border-right: 0.75pt solid var(--primary-border);
 }
-table.info-card-table td:last-child {
-  background: #FFFFFF;
-}
+table.info-card-table td:last-child { background: #FFFFFF; }
 
 /* Code */
 code {
   font-family: %(mono)s;
-  font-size: 9.2pt;
-  background: #F2F4F7;
-  color: #0F5C6E;
-  padding: 0.2mm 0.8mm;
+  font-size: 8.9pt;
+  background: #F1F5F9;
+  color: var(--primary-deep);
+  padding: 0.25mm 1mm;
   border-radius: 0.6mm;
   word-break: break-word;
   overflow-wrap: anywhere;
 }
 pre {
   font-family: %(mono)s;
-  font-size: 9pt;
-  background: #F8F9FA;
-  padding: 2.5mm 3.5mm;
-  border-left: 2.5pt solid #0F5C6E;
+  font-size: 8.7pt;
+  background: #F6F8FA;
+  border: 0.6pt solid #D4DDE5;
+  border-top: 1.6pt solid var(--primary);
+  padding: 3mm 3.5mm;
   white-space: pre-wrap;
   line-height: 1.5;
   page-break-inside: avoid;
   break-inside: avoid;
-  border-radius: 0 1.5mm 1.5mm 0;
+  border-radius: 0.8mm;
   position: relative;
-  margin: 3mm 0;
+  margin: 3mm 0 4mm 0;
 }
-pre code {
-  background: none;
-  padding: 0;
-  color: inherit;
-}
+pre code { background: none; padding: 0; color: #1E293B; }
 pre[data-lang]::before {
   content: attr(data-lang);
   position: absolute;
-  top: 1mm;
+  top: 1.2mm;
   right: 2.5mm;
-  font-size: 7.5pt;
+  font-size: 7.2pt;
   font-family: %(head)s;
-  font-weight: bold;
-  color: #98A2B3;
-  letter-spacing: 0.5px;
-}
-
-/* Math */
-.math, .mathvar {
-  font-family: "%(latin_serif)s", "%(body_cjk)s", serif;
-  font-style: italic;
-}
-.mathop {
-  font-family: "%(latin_serif)s", "%(body_cjk)s", serif;
-  font-style: normal;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.04em;
 }
 
 blockquote {
   margin: 3mm 0;
-  padding: 2mm 3mm;
-  background: #F8F9FA;
-  border-left: 3pt solid #667085;
+  padding: 2.2mm 3.5mm;
+  background: var(--surface);
+  border: 0.6pt solid var(--hairline);
+  border-top: 1.5pt solid var(--slate);
+  border-radius: 0.8mm;
   page-break-inside: avoid;
   break-inside: avoid;
 }
 
-/* Badges */
+/* Badges (grayscale-distinct: solid vs crisp outline vs dashed) */
 .badge {
   font-family: %(head)s;
-  font-size: 8pt;
-  font-weight: bold;
+  font-size: 7.6pt;
+  font-weight: 700;
   line-height: 1;
-  padding: 0.8mm 2mm;
-  border-radius: 0.8mm;
+  padding: 0.8mm 1.9mm;
+  border-radius: 0.7mm;
   display: inline-block;
   vertical-align: middle;
+  letter-spacing: 0.02em;
 }
-.badge-core {
-  background: #0F5C6E;
-  color: #FFFFFF;
-  border: 0.5pt solid #0F5C6E;
-}
-.badge-supp {
-  background: #FFFFFF;
-  color: #0F5C6E;
-  border: 1pt solid #0F5C6E;
-}
-.badge-ext {
-  background: #FFFFFF;
-  color: #667085;
-  border: 1pt solid #98A2B3;
-}
-.badge-ver {
-  background: #FFF4E5;
-  color: #B45309;
-  border: 0.8pt solid #B45309;
-}
-.badge-ans {
-  background: #0F5C6E;
-  color: #FFFFFF;
-  font-size: 9.5pt;
-  padding: 1mm 3mm;
-  border-radius: 1mm;
-}
+.badge-core { background: var(--primary); color: #FFFFFF; border: 0.6pt solid var(--primary); }
+.badge-supp { background: #FFFFFF; color: var(--primary); border: 0.9pt solid var(--primary); }
+.badge-ext  { background: #FFFFFF; color: var(--slate); border: 0.8pt dashed #64748B; }
+.badge-ver  { background: var(--amber-tint); color: var(--amber); border: 0.8pt solid var(--amber); }
+.badge-ans  { background: var(--primary); color: #FFFFFF; font-size: 9pt; padding: 1mm 2.8mm; border-radius: 0.8mm; }
 
-/* Callouts */
+/* Callouts: top accent rule + hairline full border + inline SVG icon */
 .callout {
-  border-radius: 1.5mm;
-  padding: 2.5mm 3.5mm;
-  margin: 3.5mm 0;
+  border-radius: 1mm;
+  margin: 4mm 0;
+  border: 0.6pt solid var(--hairline);
+  border-top-width: 2pt;
+  overflow: hidden;
   page-break-inside: avoid;
   break-inside: avoid;
 }
 .callout-header {
   font-family: %(head)s;
-  font-weight: bold;
-  font-size: 10pt;
-  margin-bottom: 1.5mm;
+  font-weight: 700;
+  font-size: 9.6pt;
+  padding: 1.8mm 3.2mm;
   display: flex;
   align-items: center;
+  gap: 1.8mm;
+  border-bottom: 0.5pt solid transparent;
 }
-.callout-icon {
-  margin-right: 1.8mm;
-  font-size: 11pt;
+.callout-svg {
+  width: 3.6mm;
+  height: 3.6mm;
+  flex-shrink: 0;
 }
-.callout-trap {
-  background: #FDECEA;
-  border-left: 3.5pt solid #B42318;
+.callout-body {
+  padding: 2.2mm 3.4mm;
+  background: #FFFFFF;
 }
-.callout-trap .callout-header {
-  color: #B42318;
-}
-.callout-key {
-  background: #EAF3F5;
-  border-left: 3.5pt solid #0F5C6E;
-}
-.callout-key .callout-header {
-  color: #0F5C6E;
-}
-.callout-tip {
-  background: #E8F5EE;
-  border-left: 3.5pt solid #1E7B4F;
-}
-.callout-tip .callout-header {
-  color: #1E7B4F;
-}
-.callout-ext {
-  background: #F4F5F7;
-  border-left: 3.5pt solid #667085;
-}
-.callout-ext .callout-header {
-  color: #475467;
-}
-.callout-note {
-  background: #F0F4F8;
-  border-left: 3.5pt solid #4A6572;
-}
-.callout-note .callout-header {
-  color: #344054;
-}
+.callout-body p:last-child { margin-bottom: 0; }
 
-/* Section boxes (考點補丁、學習指引補充、共用模組) */
+.callout-trap { border-color: var(--danger-border); border-top-color: var(--danger); }
+.callout-trap .callout-header { background: var(--danger-tint); color: var(--danger); border-bottom-color: var(--danger-border); }
+
+.callout-key { border-color: var(--primary-border); border-top-color: var(--primary); }
+.callout-key .callout-header { background: var(--primary-tint); color: var(--primary-deep); border-bottom-color: var(--primary-border); }
+
+.callout-tip { border-color: var(--success-border); border-top-color: var(--success); }
+.callout-tip .callout-header { background: var(--success-tint); color: var(--success); border-bottom-color: var(--success-border); }
+
+.callout-ext { border-color: var(--slate-border); border-top-color: var(--slate); }
+.callout-ext .callout-header { background: var(--slate-tint); color: var(--slate); border-bottom-color: var(--slate-border); }
+
+.callout-note { border-color: var(--hairline); border-top-color: var(--primary-deep); }
+.callout-note .callout-header { background: var(--surface); color: var(--ink-secondary); border-bottom-color: var(--hairline); }
+
+/* Editorial Section Boxes (top/bottom horizontal rules, no heavy left bar) */
 .section-box {
-  margin: 4mm 0;
-  padding: 3mm 4mm;
-  border-radius: 1.5mm;
+  margin: 4.5mm 0;
+  padding: 3mm 4mm 2.5mm 4mm;
+  border-top: 1.4pt solid var(--primary);
+  border-bottom: 0.6pt solid var(--primary-border);
+  background: #FAFCFD;
   page-break-inside: auto;
   break-inside: auto;
 }
-.box-patch {
-  background: #F4F9FA;
-  border-left: 3.5pt solid #0F5C6E;
-}
+.section-box h4:first-child { margin-top: 0; }
 .box-guide {
-  background: #F5F7F8;
-  border-left: 3.5pt solid #4A6572;
+  border-top-color: var(--slate);
+  border-bottom-color: var(--slate-border);
+  background: #F8FAFB;
 }
 .box-module {
-  background: #F4F5FB;
-  border-left: 3.5pt solid #5C6BC0;
+  border-top-color: #3B5284;
+  border-bottom-color: #C7D2E7;
+  background: #F7F9FC;
 }
 
-/* Simulation Question Cards */
+/* Simulation Question Cards (Structured Exam Sheet Frame) */
 .sim-card {
-  background: #F8FAFB;
-  border-left: 3.5pt solid #0F5C6E;
-  border-radius: 2mm;
-  padding: 3.5mm 4.5mm;
+  background: #FFFFFF;
+  border: 0.75pt solid #CBD5E1;
+  border-radius: 1.2mm;
   margin: 4.5mm 0;
+  overflow: hidden;
   page-break-inside: avoid;
   break-inside: avoid;
+}
+.sim-header-band {
+  background: var(--surface);
+  border-bottom: 0.6pt solid #DCE4EC;
+  padding: 2.2mm 4mm 2mm 4mm;
 }
 .sim-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-bottom: 2mm;
+  margin-bottom: 1.2mm;
 }
 .sim-title {
   margin: 0;
-  font-size: 11.5pt;
-  color: #0F5C6E;
-  font-weight: bold;
+  font-size: 10.8pt;
+  color: var(--primary-deep);
+  font-weight: 700;
 }
 .sim-hint {
-  font-size: 8.5pt;
-  color: #667085;
+  font-size: 8pt;
+  color: var(--ink-muted);
   font-family: %(head)s;
 }
-.sim-meta {
-  margin-bottom: 2.5mm;
-}
+.sim-meta { display: flex; flex-wrap: wrap; gap: 1.4mm; }
 .sim-tag {
   display: inline-block;
   font-family: %(head)s;
-  font-size: 8pt;
-  color: #344054;
-  background: #EAF3F5;
-  padding: 0.5mm 2mm;
-  border-radius: 0.8mm;
-  margin-right: 1.5mm;
+  font-size: 7.6pt;
+  color: var(--ink-secondary);
+  background: #FFFFFF;
+  border: 0.5pt solid #CBD5E1;
+  padding: 0.4mm 1.8mm;
+  border-radius: 0.6mm;
+}
+.sim-body {
+  padding: 3mm 4mm 3.2mm 4mm;
 }
 .sim-options {
-  margin-top: 3mm;
+  margin-top: 2.6mm;
+  padding-top: 2mm;
+  border-top: 0.4pt dashed #DCE4EC;
   page-break-inside: avoid;
   break-inside: avoid;
 }
 .sim-opt {
   display: flex;
   align-items: flex-start;
-  margin-bottom: 1.8mm;
-  line-height: 1.6;
+  margin-bottom: 1.6mm;
+  line-height: 1.62;
 }
-.sim-opt:last-child {
-  margin-bottom: 0;
-}
+.sim-opt:last-child { margin-bottom: 0; }
 .opt-label {
   font-family: %(head)s;
-  font-weight: bold;
-  color: #0F5C6E;
+  font-weight: 700;
+  color: var(--primary);
   min-width: 7mm;
   flex-shrink: 0;
 }
-.opt-text {
-  flex-grow: 1;
-}
+.opt-text { flex-grow: 1; }
 
 /* Simulation Answers Section */
 .sim-answers-section {
   margin-top: 8mm;
-  padding-top: 4mm;
-  border-top: 1.5pt solid #0F5C6E;
+  padding-top: 3mm;
+  border-top: 1.6pt solid var(--primary);
   page-break-before: auto;
   break-before: auto;
 }
 .ans-section-title {
-  color: #0F5C6E;
-  border-bottom: 1pt solid #0F5C6E;
-  padding-bottom: 2mm;
+  color: var(--primary-deep);
+  border-bottom: 0.8pt solid var(--primary-border);
+  padding-bottom: 1.8mm;
   margin-bottom: 4mm;
 }
 .ans-set-title {
-  color: #1D2939;
-  margin: 5mm 0 3mm 0;
-  font-size: 11pt;
+  color: var(--ink);
+  margin: 5mm 0 2.5mm 0;
+  font-size: 10.8pt;
 }
 .sim-ans-item {
-  margin-bottom: 5mm;
-  padding-bottom: 3.5mm;
-  border-bottom: 0.5pt dashed #D0D5DD;
+  margin-bottom: 4.5mm;
+  padding-bottom: 3.2mm;
+  border-bottom: 0.5pt dashed #CBD5E1;
   page-break-inside: avoid;
   break-inside: avoid;
 }
-.sim-ans-item:last-child {
-  border-bottom: none;
-}
+.sim-ans-item:last-child { border-bottom: none; }
 .sim-ans-header {
-  margin-bottom: 2mm;
+  margin-bottom: 1.8mm;
   display: flex;
   align-items: center;
+  gap: 2.5mm;
 }
 .sim-ans-id {
   font-family: %(head)s;
-  font-weight: bold;
-  font-size: 11pt;
-  color: #1D2939;
-  margin-right: 3mm;
+  font-weight: 700;
+  font-size: 10.5pt;
+  color: var(--ink);
 }
 .sim-ans-body {
-  font-size: 10pt;
+  font-size: 9.7pt;
   line-height: 1.65;
-  color: #344054;
+  color: var(--ink-secondary);
 }
-.sim-ans-body p {
-  margin-bottom: 1.5mm;
-}
+.sim-ans-body p { margin-bottom: 1.4mm; }
 
 .pagebreak { page-break-after: always; break-after: page; }
 .keep { page-break-inside: avoid; break-inside: avoid; }
 ul.cont, ol.cont { margin-top: -1.2mm; }
-.cover { text-align: center; margin-top: 60mm; }
-.cover h1 { font-size: 17pt; text-align: center; line-height: 1.6; }
-.cover .sub { font-size: 13pt; color: #444; margin-top: 6mm; }
-.cover .meta { font-size: 10pt; color: #666; margin-top: 20mm; line-height: 2; }
-""" % {"body": BODY_STACK, "head": HEAD_STACK, "mono": MONO_STACK,
-       "latin_serif": BODY_LATIN, "body_cjk": BODY_CJK}
+""" % {
+        "short_header": meta["short_header"],
+        "version": BOOK_VERSION,
+        "primary": meta["primary"],
+        "primary_deep": meta["primary_deep"],
+        "primary_tint": meta["primary_tint"],
+        "primary_border": meta["primary_border"],
+        "body": BODY_STACK,
+        "head": HEAD_STACK,
+        "mono": MONO_STACK,
+    }
+
 
 # --------------------------------------------------------- text normalisation
 
@@ -569,7 +786,6 @@ ID_PATTERN = re.compile(r'\b((?:OFFICIAL|GUIDE|ERR|SIM|SET|GOV|IPAS)[-‑][A-Za-
 
 
 def tidy_math(t: str) -> str:
-    """Trim redundant spaces inside parentheses that hold a formula."""
     def fix(m: re.Match) -> str:
         inner = m.group(1)
         if (m.start() > 0 and t[m.start() - 1] == "]") or inner.startswith(("http://", "https://")):
@@ -590,17 +806,15 @@ def tidy_math(t: str) -> str:
 
 
 def tidy_line(t: str) -> str:
-    """Normalise a source line before rendering."""
     t = t.replace("\u00ad", "")
-    t = re.sub(r"[ \t\u3000]{2,}", " ", t)      # 壓縮重複空白
-    t = re.sub(f"([{_CJK}])\\s+([，。、；：！？）】」』])", r"\1\2", t)  # 中文標點前不留空
-    t = re.sub(f"([（【「『])\\s+([{_CJK}])", r"\1\2", t)                # 前括號後不留空
+    t = re.sub(r"[ \t\u3000]{2,}", " ", t)
+    t = re.sub(f"([{_CJK}])\\s+([，。、；：！？）】」』])", r"\1\2", t)
+    t = re.sub(f"([（【「『])\\s+([{_CJK}])", r"\1\2", t)
     t = tidy_math(t)
     return t.strip()
 
 
 def add_cjk_spacing(text: str) -> str:
-    """Insert U+200A hair space between CJK ideographs and adjacent Latin/digits."""
     tokens = re.split(r'(<[^>]+>|\x00\d+\x00)', text)
     for i, tok in enumerate(tokens):
         if tok.startswith(('<', '\x00')):
@@ -612,7 +826,6 @@ def add_cjk_spacing(text: str) -> str:
 
 
 def calc_visual_width(text: str) -> int:
-    """Calculate visual width: full-width chars count 2, ASCII/half-width count 1."""
     text = re.sub(r'\[([^\]]+)\]\([^\)]+\)', r'\1', text)
     text = re.sub(r'<[^>]+>', '', text)
     text = re.sub(r'[`*]', '', text)
@@ -626,7 +839,6 @@ def calc_visual_width(text: str) -> int:
 
 
 def inline(t: str) -> str:
-    """Format inline Markdown into HTML spans, badges, code, and links."""
     t = html.escape(t, quote=False)
     t = re.sub(r"&lt;br\s*/?&gt;", "<br/>", t)
     spans: list[str] = []
@@ -641,26 +853,19 @@ def inline(t: str) -> str:
         lambda m: f'<a href="{html.escape(html.unescape(m.group(2)), quote=True)}">{m.group(1)}</a>',
         t,
     )
-    # Wrap IDs with nowrap span
     t = ID_PATTERN.sub(r'<span class="nowrap">\1</span>', t)
-    # Tier badges
     t = re.sub(r"（產業延伸）", r'<span class="badge badge-ext">產業延伸</span>', t)
     t = re.sub(r"\*\*版本敏感\*\*", r'<span class="badge badge-ver">版本敏感</span>', t)
     t = re.sub(r"(?<![<\w])版本敏感(?![>\w])", r'<span class="badge badge-ver">版本敏感</span>', t)
-    # Bold & Italic
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", t)
-    # CJK spacing
     t = add_cjk_spacing(t)
-    # Restore code
-    t = re.sub(r"\x00(\d+)\x00",
-               lambda m: f"<code>{spans[int(m.group(1))]}</code>", t)
+    t = re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{spans[int(m.group(1))]}</code>", t)
     return t
 
 
-def format_table(header: list[str], rows: list[list[str]], caption: str = None,
+def format_table(header: list[str], rows: list[list[str]], caption: str | None = None,
                  is_info_card: bool = False, is_index: bool = False) -> str:
-    """Render a table with calculated colgroup widths, nowrap columns, and classes."""
     num_cols = len(header)
     for r in rows:
         if len(r) > num_cols:
@@ -686,10 +891,7 @@ def format_table(header: list[str], rows: list[list[str]], caption: str = None,
         pcts = [22.0, 78.0]
         nowrap_cols.add(0)
     else:
-        fixed_widths = {}
-        for c in nowrap_cols:
-            fixed_widths[c] = max(col_max[c] + 2, 8)
-
+        fixed_widths = {c: max(col_max[c] + 2, 8) for c in nowrap_cols}
         non_fixed_cols = [c for c in range(num_cols) if c not in nowrap_cols]
         if not non_fixed_cols:
             tot = sum(fixed_widths.values()) or 1.0
@@ -741,16 +943,13 @@ def format_table(header: list[str], rows: list[list[str]], caption: str = None,
 # ------------------------------------------------------------------ markdown
 
 def extract_sim_questions(text: str) -> tuple[str, list]:
-    """Extract simulation questions into cards and collect answers for chapter end."""
     lines = text.splitlines()
     out_lines = []
     answers = []
-
     current_set = None
     i = 0
     while i < len(lines):
         line = lines[i]
-
         m_set = re.match(r'^####\s*題組\s*(SET-[^\n]+)', line)
         if m_set:
             current_set = m_set.group(1).strip()
@@ -811,9 +1010,9 @@ def extract_sim_questions(text: str) -> tuple[str, list]:
 
             answers.append((current_set, sim_id, ans_letter, explanation_lines))
 
-            # Build Question Card
             card = [
                 '<div class="sim-card">',
+                '<div class="sim-header-band">',
                 '<div class="sim-header">',
                 f'<h4 class="sim-title">模擬題 {sim_id}</h4>',
                 '<span class="sim-hint">解答見本章末</span>',
@@ -824,6 +1023,7 @@ def extract_sim_questions(text: str) -> tuple[str, list]:
                 for t in meta_tags:
                     card.append(f'<span class="sim-tag">{inline(t)}</span>')
                 card.append('</div>')
+            card.append('</div>')  # sim-header-band
             card.append('<div class="sim-body">')
             card.extend(stem_lines)
             if options:
@@ -832,7 +1032,7 @@ def extract_sim_questions(text: str) -> tuple[str, list]:
                     card.append(f'<div class="sim-opt"><span class="opt-label">({ltr})</span><span class="opt-text">{inline(opt_text)}</span></div>')
                 card.append('</div>')
             card.append('</div>')  # sim-body
-            card.append('</div>')  # sim-card
+            card.append('</div><!-- /sim-card -->')
             out_lines.extend(card)
             continue
 
@@ -843,7 +1043,6 @@ def extract_sim_questions(text: str) -> tuple[str, list]:
 
 
 def build_answers_section(answers: list) -> str:
-    """Format collected answers into a dedicated chapter-end section."""
     if not answers:
         return ""
     res = [
@@ -857,7 +1056,7 @@ def build_answers_section(answers: list) -> str:
             if cur_set:
                 res.append(f'<h4 class="ans-set-title">題組 {cur_set}</h4>')
         res.append('<div class="sim-ans-item">')
-        res.append(f'<div class="sim-ans-header"><span class="sim-ans-id">{sim_id}</span>　<span class="badge badge-ans">答案：{ans_letter}</span></div>')
+        res.append(f'<div class="sim-ans-header"><span class="sim-ans-id">{sim_id}</span><span class="badge badge-ans">答案：{ans_letter}</span></div>')
         res.append('<div class="sim-ans-body">')
         res.extend(exp_lines)
         res.append('</div>')
@@ -867,7 +1066,6 @@ def build_answers_section(answers: list) -> str:
 
 
 def md_to_html(md: str, is_apx_a: bool = False) -> str:
-    """Minimal, dependency-free Markdown subset -> HTML with textbook layout enhancements."""
     out: list[str] = []
     lines = md.split("\n")
     i = 0
@@ -877,6 +1075,7 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
     in_callout = False
     open_box = None
     prev_was_card_header = False
+    prev_was_learning_goals = False
     pending_caption = None
 
     def close_ul():
@@ -902,9 +1101,9 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
         line = raw.rstrip()
         stripped = line.strip()
 
-        # Fenced code
         if stripped.startswith("```"):
             close_ul(); close_ol()
+            prev_was_learning_goals = False
             if in_code:
                 out.append("</code></pre>")
                 in_code = False
@@ -935,24 +1134,23 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
             i += 1
             continue
 
-        # Raw HTML pass-through
         if stripped.startswith(('<div', '</div', '<table', '</table', '<span', '<h3', '<h4', '<p class="sim')):
             close_ul(); close_ol()
+            prev_was_learning_goals = False
             out.append(stripped)
             i += 1
             continue
 
-        # Callouts :::type [title]
         m_callout = re.match(r"^:::(\w+)(?:\s+(.*))?$", stripped)
         if m_callout:
             close_ul(); close_ol()
+            prev_was_learning_goals = False
             ctype = m_callout.group(1).lower()
             ctitle = m_callout.group(2).strip() if m_callout.group(2) else ""
-            icons = {"trap": "⚠️", "key": "🔑", "tip": "💡", "ext": "🌐", "note": "📝"}
-            icon = icons.get(ctype, "📝")
+            svg = CALLOUT_SVGS.get(ctype, CALLOUT_SVGS["note"])
             out.append(f'<div class="callout callout-{ctype}">')
             if ctitle:
-                out.append(f'<div class="callout-header"><span class="callout-icon">{icon}</span><span class="callout-title">{inline(ctitle)}</span></div>')
+                out.append(f'<div class="callout-header">{svg}<span class="callout-title">{inline(ctitle)}</span></div>')
             out.append('<div class="callout-body">')
             in_callout = True
             i += 1
@@ -965,15 +1163,14 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
             i += 1
             continue
 
-        # Caption check for tables: e.g. "考綱對位" followed by table
         if stripped == "考綱對位" and i + 1 < len(lines) and "|" in lines[i + 1]:
             pending_caption = stripped
+            prev_was_learning_goals = False
             i += 1
             continue
 
         stripped = tidy_line(stripped)
 
-        # Tier badge immediately following a heading
         if stripped in ("核心必考", "官方補充", "產業延伸", "版本敏感"):
             badge_map = {
                 "核心必考": '<span class="badge badge-core">核心必考</span>',
@@ -989,37 +1186,34 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
             i += 1
             continue
 
-        # Headings
         m_h = re.match(r"^(#{1,6})\s+(.*)$", stripped)
         if m_h:
             close_ul(); close_ol()
             lvl = len(m_h.group(1))
             htext = m_h.group(2).strip()
+            prev_was_learning_goals = False
 
             if lvl <= 3:
                 close_section_box()
 
             if lvl == 2:
-                # Chapter or front header
                 m_ch = re.match(r"^第\s*(\d+)\s*章\s*(.*)$", htext)
                 if m_ch:
                     num = int(m_ch.group(1))
                     name = m_ch.group(2).strip()
                     out.append('<div class="chapter-header">')
-                    out.append(f'<div class="chapter-num">CHAPTER {num:02d}</div>')
-                    out.append(f'<h2 class="chapter-title">第 {num} 章　{inline(name)}</h2>')
-                    out.append('<div class="chapter-bar"></div>')
+                    out.append(f'<h2 class="chapter-title"><span class="ch-lead">第 {num} 章</span>　{inline(name)}</h2>')
                     out.append('</div>')
                 else:
                     out.append('<div class="front-header">')
                     out.append(f'<h2 class="front-title">{inline(htext)}</h2>')
-                    out.append('<div class="front-bar"></div>')
                     out.append('</div>')
                 i += 1
                 continue
 
             if lvl == 3:
                 prev_was_card_header = (htext == "章節識別卡")
+                prev_was_learning_goals = (htext == "學習目標")
                 if "常見陷阱與錯誤觀念" in htext:
                     out.append(f'<h3 class="h3-trap">{inline(htext)}</h3>')
                 elif "政府指引與產業落地實務" in htext:
@@ -1048,9 +1242,9 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
             i += 1
             continue
 
-        # Tables
         if "|" in stripped and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:\-|]+\|[\s:\-|]*$", lines[i + 1]):
             close_ul(); close_ol()
+            prev_was_learning_goals = False
             header = [c.strip() for c in stripped.strip("|").split("|")]
             i += 2
             rows = []
@@ -1063,32 +1257,32 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
             is_info = prev_was_card_header
             prev_was_card_header = False
             is_idx = is_apx_a or any(any(ID_PATTERN.search(c) for c in r) for r in rows)
-            tbl_html = format_table(header, rows, caption=caption, is_info_card=is_info, is_index=is_idx)
-            out.append(tbl_html)
+            out.append(format_table(header, rows, caption=caption, is_info_card=is_info, is_index=is_idx))
             continue
 
-        # Blockquote
         if stripped.startswith(">"):
             close_ul(); close_ol()
+            prev_was_learning_goals = False
             out.append(f"<blockquote>{inline(stripped.lstrip('> ').strip())}</blockquote>")
             i += 1
             continue
 
-        # Numbered list (Learning goals or general ordered list)
         m_num = re.match(r"^(\d+)[.．、]\s*(.*)$", stripped)
         if m_num:
             close_ul()
             if not in_ol:
-                out.append('<ol class="learning-goals">')
+                ol_cls = ' class="learning-goals"' if prev_was_learning_goals else ''
+                out.append(f'<ol{ol_cls}>')
                 in_ol = True
+                prev_was_learning_goals = False
             out.append(f"<li>{inline(m_num.group(2))}</li>")
             i += 1
             continue
 
-        # Bullet list
         m_ul = re.match(r"^[-*•]\s+(.*)$", stripped)
         if m_ul:
             close_ol()
+            prev_was_learning_goals = False
             if not in_ul:
                 out.append("<ul>")
                 in_ul = True
@@ -1099,8 +1293,8 @@ def md_to_html(md: str, is_apx_a: bool = False) -> str:
             i += 1
             continue
 
-        # Normal paragraph
         close_ul(); close_ol()
+        prev_was_learning_goals = False
         out.append(f"<p>{inline(stripped)}</p>")
         i += 1
 
@@ -1119,7 +1313,6 @@ _KEEP_MAX_LINES = 14
 
 
 def _block_end(out: list[str], k: int) -> int:
-    """Index just past the block that starts at out[k]."""
     first = out[k]
     for opener, closer in (("<ul>", "</ul>"), ("<ol", "</ol>"),
                            ("<table", "</tbody></table>"), ("<table", "</table>"),
@@ -1133,7 +1326,6 @@ def _block_end(out: list[str], k: int) -> int:
 
 
 def keep_with_next(out: list[str]) -> list[str]:
-    """Wrap each h3–h5 heading with its tier/meta line and first content block in a no-break box."""
     res: list[str] = []
     k = 0
     while k < len(out):
@@ -1170,76 +1362,122 @@ def keep_with_next(out: list[str]) -> list[str]:
 # ------------------------------------------------------------------ assembly
 
 def collect(vol: str) -> list[Path]:
-    d = ROOT / "book" / vol / "v0.3"
+    d = volume_dir(vol)
     if not d.exists():
-        raise SystemExit(f"missing {d}; run tools/make_v03.py {vol} first")
+        raise SystemExit(f"missing {d}")
     return volume_files(vol)
 
 
+def build_toc_html(files: list[Path], stats: dict) -> str:
+    front_items, chap_items, apx_items = [], [], []
+    for f in files:
+        txt = read_expanded(f)
+        m_h2 = re.search(r"^##\s+(.+)$", txt, re.M)
+        title = m_h2.group(1).strip() if m_h2 else f.stem
+        if f.parent.name == "front":
+            front_items.append(f'<li class="toc-item"><span>{inline(title)}</span><span class="toc-meta">前頁導讀</span></li>')
+        elif f.name.startswith("ch"):
+            m_code = re.search(r"^\|\s*官方代碼\s*\|\s*(L\d{5})\s*\|", txt, re.M)
+            code = m_code.group(1) if m_code else ""
+            sim_n = stats.get("sim", {}).get(f.stem, 0)
+            off_n = stats.get("official", {}).get(f.stem, 0)
+            code_span = f'<span class="toc-code">{code}</span>' if code else ''
+            chap_items.append(
+                f'<li class="toc-item"><span>{code_span}{inline(title)}</span>'
+                f'<span class="toc-meta">公告對位 {off_n} 題 · 模擬題 {sim_n} 題</span></li>'
+            )
+        else:
+            apx_items.append(f'<li class="toc-item"><span>{inline(title)}</span><span class="toc-meta">附錄</span></li>')
+
+    parts = ['<!-- toc-start -->', '<div class="toc-page">', '<h2 class="toc-heading">目錄</h2>']
+    if front_items:
+        parts.append('<div class="toc-group-label">前頁與備考指引</div>')
+        parts.append('<ul class="toc-list">' + "".join(front_items) + '</ul>')
+    if chap_items:
+        parts.append('<div class="toc-group-label">核心章節（對齊 115.06 官方考綱代碼）</div>')
+        parts.append('<ul class="toc-list">' + "".join(chap_items) + '</ul>')
+    if apx_items:
+        parts.append('<div class="toc-group-label">附錄與參考規範</div>')
+        parts.append('<ul class="toc-list">' + "".join(apx_items) + '</ul>')
+    parts.append('</div>')
+    parts.append('<!-- toc-end -->')
+    return "\n".join(parts)
+
+
 def build_html(vol: str, stats: dict, files: list[Path], draft: bool = False) -> str:
+    meta = VOLUME_META[vol]
     body = []
     for f in files:
         body.append('<div class="chapter">')
         raw_md = render_stats(read_expanded(f), stats)
-        # Preprocess simulation questions and answers
         card_md, answers = extract_sim_questions(raw_md)
         ans_section_md = build_answers_section(answers)
         file_md = card_md + ("\n\n" + ans_section_md if ans_section_md else "")
         body.append(md_to_html(file_md, is_apx_a=(f.name == "apxA.md")))
         body.append("</div>")
-    roman = {"L21": "I", "L22": "II", "L23": "III"}[vol]
-    cover = f"""
-<div class="cover">
-  <h1>iPAS AI應用規劃師（中級）考綱教科書　第 {roman} 冊（{vol}）</h1>
-  <div class="sub">v0.3 校訂稿{'' if not draft else '｜尚有待補內容，請見附錄 B'}</div>
-  <div class="meta">
-    基準查核日：中華民國 115 年 9 月 24 日；續校訂日：115 年 9 月 25 日<br/>
-    對應考綱：經濟部 iPAS《評鑑內容範圍參考》115.06 版<br/>
-    模擬題 {stats.get('sim_total', '?')} 題　章節 {stats.get('chapters', '?')} 章
+
+    draft_note = "｜校訂檢閱稿" if draft else "｜正式開源版"
+    cover = f"""<!-- cover-start -->
+<div class="cover-page">
+  <div>
+    <div class="cover-top-rule"></div>
+    <div class="cover-track">{meta["track"]}</div>
+    <p class="cover-series">iPAS 人工智慧應用規劃師（{meta["level"]}）考綱教科書</p>
+    <h1 class="cover-main-title">{meta["title"]}</h1>
+    <div class="cover-vol-code">{vol} · {BOOK_VERSION}{draft_note}</div>
+    <p class="cover-subtitle">{meta["exam_scope"]}。全書以純文字 Markdown 單一來源編譯，收錄分層觀念拆解、官方試題雙向對位索引與原創情境模擬題。</p>
+  </div>
+  <div class="cover-meta-box">
+    <div class="cover-meta-grid">
+      <div><div class="cover-stat-label">收錄章節</div><div class="cover-stat-val">{stats.get("chapters", "?")} 章</div></div>
+      <div><div class="cover-stat-label">官方試題對位</div><div class="cover-stat-val">{stats.get("official_total", "?")} 題</div></div>
+      <div><div class="cover-stat-label">原創情境模擬題</div><div class="cover-stat-val">{stats.get("sim_total", "?")} 題</div></div>
+    </div>
+    <div class="cover-footnote">
+      本版查核日期：{REVIEW_DATE}｜對應考綱：經濟部 iPAS《評鑑內容範圍參考》115.06 版<br/>
+      開源授權：教材內容 CC BY-NC-SA 4.0 · 編譯工具 MIT License｜本教材為社群自學開放教材，非經濟部官方出版品
+    </div>
   </div>
 </div>
-<div class="pagebreak"></div>
-"""
+<!-- cover-end -->"""
+
+    toc_html = build_toc_html(files, stats)
+    css = build_css(meta)
+
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"/>
-<title>iPAS 中級考綱教科書 {vol} v0.3</title>
-<style>{CSS}</style></head>
+<title>{meta["full_title"]} {BOOK_VERSION}</title>
+<style>{css}</style></head>
 <body>
 {cover}
+{toc_html}
 {chr(10).join(body)}
 </body></html>"""
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("volume")
-    ap.add_argument("--html-only", action="store_true")
-    ap.add_argument("--draft", action="store_true", help="build an explicitly labelled draft while the release gate has findings")
-    args = ap.parse_args()
-    vol = args.volume
-
+def build_volume(vol: str, html_only: bool = False, draft: bool = False) -> int:
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "check_book.py"), vol],
                        capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
     if r.returncode != 0:
-        print("編譯關卡未通過：check_book.py 發現未完成項目。")
+        print(f"[{vol}] 編譯關卡未通過：check_book.py 發現未完成項目。")
         print(r.stdout[-2500:])
-        if not args.draft:
+        if not draft:
             return 1
-        print("以明確標示的校訂稿模式產生檢閱版。")
+        print(f"[{vol}] 以明確標示的校訂稿模式產生檢閱版。")
 
     from recount_stats import recount
     stats = recount(vol)
     files = collect(vol)
-    doc = build_html(vol, stats, files, draft=args.draft)
+    doc = build_html(vol, stats, files, draft=draft)
 
     outdir = ROOT / "build" / vol
     outdir.mkdir(parents=True, exist_ok=True)
-    stem = f"{vol}_v0.3_校訂稿" if args.draft else f"{vol}_v0.3"
+    stem = f"{vol}_{BOOK_VERSION}_校訂稿" if draft else f"{vol}_{BOOK_VERSION}"
     html_path = outdir / f"{stem}.html"
     html_path.write_text(doc, encoding="utf-8")
     print(f"HTML → {html_path} ({len(doc):,} chars, {len(files)} source files)")
 
-    if args.html_only:
+    if html_only:
         return 0
 
     pdf_path = outdir / f"{stem}.pdf"
@@ -1264,6 +1502,25 @@ def main() -> int:
     size = pdf_path.stat().st_size
     print(f"PDF  → {pdf_path} ({size:,} bytes)")
     return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("volume", nargs="?", help="L11 | L12 | L21 | L22 | L23")
+    ap.add_argument("--all", action="store_true", help="Compile all available volumes")
+    ap.add_argument("--html-only", action="store_true")
+    ap.add_argument("--draft", action="store_true")
+    args = ap.parse_args()
+
+    vols = [v for v in VOLUME_META if volume_dir(v).exists()] if args.all else ([args.volume] if args.volume else [])
+    if not vols:
+        ap.error("specify a volume (L11/L12/L21/L22/L23) or --all")
+
+    rc = 0
+    for v in vols:
+        if build_volume(v, html_only=args.html_only, draft=args.draft) != 0:
+            rc = 1
+    return rc
 
 
 if __name__ == "__main__":
