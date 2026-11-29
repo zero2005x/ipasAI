@@ -227,9 +227,10 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
     found: dict[tuple[str, int], tuple[str, int]] = {}
     section_ids = set(re.findall(r"(?m)^####\s+(\d+\.\d+\.\d+)\s", text))
     row_re = re.compile(
-        r"^OFFICIAL[-‑–]?(114[-‑–]2|115[-‑–]1|115[-‑–]4)[-‑–]?L(?:1[12]|2[123])[-‑–]?Q(\d{1,2})\s+"
-        r"(114[-‑–]2|115[-‑–]1|115[-‑–]4)\s+([ABCD])\b(.*)$"
+        r"^OFFICIAL[-‑–]?(114[-‑–][24]|115[-‑–][1234])[-‑–]?L(?:1[12]|2[123])[-‑–]?Q(\d{1,2})\s+"
+        r"(114[-‑–][24]|115[-‑–][1234])\s+([ABCD])\b(.*)$"
     )
+    guide_re = re.compile(r"^\|\s*(GUIDE-L1[12]-[^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([ABCD])[^|]*\|\s*(\d+\.\d+\.\d+)\s*\|$")
     for h in heads:
         nxt = INDEX_NEXT.search(text, h.end())
         body = text[h.end(): nxt.start() if nxt else len(text)]
@@ -237,6 +238,21 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
         for line in body.splitlines():
             s = line.strip()
             if not s or s.startswith("<!--") or s.startswith("###"):
+                continue
+            if s.startswith("| GUIDE-L1"):
+                gm = guide_re.match(s)
+                if not gm:
+                    out.append({"check": "索引完整", "severity": "error",
+                                "volume_page": pdf_page_near(text, h.start()),
+                                "line": line_of(text, h.start()), "found": s[:90],
+                                "should_be": "| GUIDE-L1x-... | 題號 | 頁碼 | 答案 | x.x.x |",
+                                "message": "學習指引練習題列格式無法解析"})
+                elif gm.group(5) not in section_ids:
+                    out.append({"check": "索引完整", "severity": "error",
+                                "volume_page": pdf_page_near(text, h.start()),
+                                "line": line_of(text, h.start()), "found": s[:90],
+                                "should_be": "存在的三級教學段落",
+                                "message": "學習指引練習題指向的段落標題不存在"})
                 continue
             if s.startswith("| OFFICIAL"):
                 # Markdown table row: | ID | 場次 | 官方答案 | 原卷頁次 | 含圖表/考點摘述 | 本書對應段落 |
@@ -295,7 +311,7 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
                     })
     if vol:
         is_primary = vol in ("L11", "L12")
-        exams = ("115-4",) if is_primary else ("114-2", "115-1")
+        exams = ("114-4", "115-1", "115-2", "115-3", "115-4") if is_primary else ("114-2", "115-1")
         expected = {(exam, q) for exam in exams for q in range(1, 51)}
         missing = sorted(expected - set(found))
         if missing:
@@ -363,13 +379,13 @@ def check_source_pages(text: str, vol: str | None = None) -> list[dict]:
                             "found": code.group(1) if code else "缺官方代碼",
                             "should_be": f"{vol}xxx 官方代碼",
                             "message": "章節識別卡官方代碼不符初級科目"})
-            elif "IPAS-SCOPE-11506" not in source.group(1):
+            elif "IPAS-SCOPE-11506" not in source.group(1) or f"IPAS-GUIDE-{vol}" not in source.group(1):
                 out.append({"check": "對應來源", "severity": "error",
                             "volume_page": pdf_page_near(text, head.start()),
                             "line": line_of(text, head.start()),
                             "found": source.group(1).strip()[:90],
-                            "should_be": f"IPAS-SCOPE-11506、IPAS-EXAM-115-4-{vol}",
-                            "message": "初級章節卡缺少 115.06 官方考綱來源"})
+                            "should_be": f"IPAS-SCOPE-11506、IPAS-GUIDE-{vol}（科目頁碼）",
+                            "message": f"初級章節卡缺少 115.06 官方考綱或 IPAS-GUIDE-{vol} 學習指引來源"})
             continue
         if not code or code.group(1) not in page_map:
             out.append({"check": "對應來源", "severity": "error",

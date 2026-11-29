@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from book_files import read_expanded, render_stats, volume_dir, volume_files  # noqa: E402
 
 BOOK_VERSION = "v0.4"
-REVIEW_DATE = "中華民國 115 年 11 月 28 日"
+REVIEW_DATE = "中華民國 115 年 11 月 29 日"
 
 VOLUME_META = {
     "L11": {
@@ -46,7 +46,7 @@ VOLUME_META = {
         "primary_deep": "#182D4F",
         "primary_tint": "#EDF2F8",
         "primary_border": "#C5D4E8",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜整合 115 年第 4 次公告試題",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜對齊初級學習指引與 114-4～115-4 五場公告試題",
     },
     "L12": {
         "level": "初級",
@@ -58,7 +58,7 @@ VOLUME_META = {
         "primary_deep": "#182D4F",
         "primary_tint": "#EDF2F8",
         "primary_border": "#C5D4E8",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜整合 115 年第 4 次公告試題",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜對齊初級學習指引與 114-4～115-4 五場公告試題",
     },
     "L21": {
         "level": "中級",
@@ -782,7 +782,7 @@ _MATH_SPAN = re.compile(r"\(([^()]{1,60})\)")
 _CJK = r"\u3000-\u303f\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff00-\uffef"
 CJK_CHAR = r'[\u4e00-\u9fff\u3400-\u4dbf]'
 LATIN_NUM = r'[A-Za-z0-9]'
-ID_PATTERN = re.compile(r'\b((?:OFFICIAL|GUIDE|ERR|SIM|SET|GOV|IPAS)[-‑][A-Za-z0-9\-‑]+)\b')
+ID_PATTERN = re.compile(r'\b((?:OFFICIAL|GUIDE|ERR|SIM|SET|GOV|IPAS)[-‑][A-Za-z0-9\-‑]+(?:\.[A-Za-z0-9\-‑]+)*)\b')
 
 
 def tidy_math(t: str) -> str:
@@ -860,7 +860,12 @@ def inline(t: str) -> str:
     t = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", t)
     t = add_cjk_spacing(t)
-    t = re.sub(r"\x00(\d+)\x00", lambda m: f"<code>{spans[int(m.group(1))]}</code>", t)
+    def restore_code(m: re.Match) -> str:
+        val = spans[int(m.group(1))]
+        cls = ' class="nowrap"' if ID_PATTERN.fullmatch(val) else ""
+        return f"<code{cls}>{val}</code>"
+
+    t = re.sub(r"\x00(\d+)\x00", restore_code, t)
     return t
 
 

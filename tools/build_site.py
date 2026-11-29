@@ -401,11 +401,11 @@ SITE_HTML = r"""<!DOCTYPE html>
           <div class="hero-panel">
             <div class="hero-copy">
               <h1 class="hero-title">iPAS AI 應用規劃師考綱教科書</h1>
-              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.06 版評鑑範圍並整合 <strong>115 年第 4 次初級公告試題</strong>最新考點。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
+              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.06 版評鑑範圍、初／中級官方學習指引暨勘誤表，並整合 <strong>114-4 至 115-4 全系列官方試題對位</strong>。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-start-l11">開始閱讀初級 L11</button>
                 <button type="button" class="btn btn-secondary" id="btn-start-quiz">進入互動模擬測驗</button>
-                <button type="button" class="btn btn-ghost" id="btn-start-official">查閱 115-4 試題對位</button>
+                <button type="button" class="btn btn-ghost" id="btn-start-official">查閱歷屆試題對位</button>
               </div>
             </div>
             <dl class="hero-metrics" id="hero-metrics">
@@ -418,8 +418,8 @@ SITE_HTML = r"""<!DOCTYPE html>
 
           <section class="home-section" aria-labelledby="sec-primary-vols">
             <div class="section-head">
-              <h2 id="sec-primary-vols">初級能力鑑定篇（新增 115 年第 4 次完整對位）</h2>
-              <p>完整涵蓋《人工智慧基本法》高風險標示、RLM、Model Collapse、Context Rot、MCP、SKILL.md、Vibe Coding、LLM-as-a-Judge、Agentic AI 與 3 年 TCO 計算。</p>
+              <h2 id="sec-primary-vols">初級能力鑑定篇（完整對齊官方學習指引與 114-4～115-4 五場試題）</h2>
+              <p>每科 75 分鐘／50 題單選、證書永久有效。完整納入初級官方學習指引、114.04 勘誤表與《人工智慧基本法》、RLM、MCP、SKILL.md、Vibe Coding、LLM-as-a-Judge 及 3 年 TCO 計算。</p>
             </div>
             <div class="volume-grid" id="grid-primary"></div>
           </section>
@@ -427,9 +427,33 @@ SITE_HTML = r"""<!DOCTYPE html>
           <section class="home-section" aria-labelledby="sec-inter-vols">
             <div class="section-head">
               <h2 id="sec-inter-vols">中級能力鑑定篇（同步補齊 115-4 新興考點補丁）</h2>
-              <p>共通必考科 L21 搭配數據分析路線（L22）或機器學習路線（L23），收錄程式判讀題組與 114-2／115-1 官方對位索引。</p>
+              <p>每科 90 分鐘／50 題單選（L22／L23 含程式判讀題組），共通必考科 L21 搭配數據分析路線（L22）或機器學習路線（L23），收錄 114-2／115-1 官方對位索引。</p>
             </div>
             <div class="volume-grid" id="grid-intermediate"></div>
+          </section>
+
+          <section class="home-section" aria-labelledby="sec-official-resources">
+            <div class="section-head">
+              <h2 id="sec-official-resources">經濟部 iPAS 官方免費學習資源</h2>
+              <p>本書嚴守著作權不轉載官方原題；建議搭配以下官方入口下載原卷 PDF、學習指引、勘誤表與免費課程同步備考。</p>
+            </div>
+            <div class="resource-grid">
+              <a class="resource-card" href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">
+                <span class="resource-tag">官方總入口</span>
+                <h3>iPAS AI 應用規劃師學習資源頁</h3>
+                <p>下載初／中級官方學習指引、勘誤表、歷屆公告試題 PDF 與最新能力鑑定簡章。</p>
+              </a>
+              <a class="resource-card" href="https://eii.nat.gov.tw/aimfg/ai_learning" target="_blank" rel="noopener">
+                <span class="resource-tag">產發署資源</span>
+                <h3>製造業 AI 升級引擎</h3>
+                <p>經濟部產業發展署提供《AI 導入指引》、AI 工具庫、產業案例與人才培訓資訊。</p>
+              </a>
+              <a class="resource-card" href="https://www.smelearning.org.tw/classes_zone.php?zid=45" target="_blank" rel="noopener">
+                <span class="resource-tag">線上課程</span>
+                <h3>中小企業網路大學校 AI 專區</h3>
+                <p>免費 AI 基礎應用線上實戰課程，適合補足各產業導入情境與實務觀念。</p>
+              </a>
+            </div>
           </section>
 
           <footer class="site-footer">
@@ -439,7 +463,9 @@ SITE_HTML = r"""<!DOCTYPE html>
               <span aria-hidden="true">·</span>
               <a href="https://github.com/zero2005x/ipasai/releases" target="_blank" rel="noopener">下載 A4 印刷版 PDF</a>
               <span aria-hidden="true">·</span>
-              <span id="footer-date">查核日：中華民國 115 年 11 月 28 日</span>
+              <a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">iPAS 官方學習資源</a>
+              <span aria-hidden="true">·</span>
+              <span id="footer-date">查核日：中華民國 115 年 11 月 29 日</span>
             </p>
           </footer>
         </div>
@@ -543,7 +569,7 @@ SITE_HTML = r"""<!DOCTYPE html>
         <div class="operate-container">
           <div class="operate-header">
             <h1>官方公告試題雙向索引</h1>
-            <p>嚴守著作權規範，不轉載官方題幹與選項全文；可依場次（含最新 <strong>115-4 初級</strong>）、科目或關鍵字反查官方答案、原卷頁次，並一鍵跳至教科書對應章節精讀。</p>
+            <p>嚴守著作權規範，不轉載官方題幹與選項全文；完整收錄初級 <strong>114-4～115-4（500 題）</strong>與中級 <strong>114-2／115-1（300 題）</strong>共 800 題，可依場次、科目或關鍵字反查官方答案、原卷頁次，並一鍵跳至教科書對應章節精讀。</p>
           </div>
           <div class="filter-bar">
             <label class="field field-grow">
@@ -555,8 +581,11 @@ SITE_HTML = r"""<!DOCTYPE html>
               <select id="off-exam">
                 <option value="ALL">全部場次</option>
                 <option value="115-4">115-4（初級 115.11.07）</option>
-                <option value="115-1">115-1（中級）</option>
-                <option value="114-2">114-2（中級）</option>
+                <option value="115-3">115-3（初級 115.08.15）</option>
+                <option value="115-2">115-2（初級 115.05.16）</option>
+                <option value="115-1">115-1（初級 115.03.21／中級 115.05.23）</option>
+                <option value="114-4">114-4（初級 114.11.01）</option>
+                <option value="114-2">114-2（中級 114.11.20 公告）</option>
               </select>
             </label>
             <label class="field">
@@ -1158,6 +1187,37 @@ body {
 }
 .vol-card-actions { display: flex; gap: 8px; }
 .vol-card-actions .btn { flex: 1; min-height: 38px; padding: 0 12px; font-size: 13.5px; }
+
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.resource-card:hover { border-color: var(--accent); background: var(--surface); }
+.resource-tag {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-border);
+  border-radius: 3px;
+  padding: 2px 8px;
+}
+.resource-card h3 { margin: 0; font-size: 17px; line-height: 1.38; color: var(--ink); }
+.resource-card p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-secondary); }
 
 .site-footer {
   margin-top: 52px;
@@ -2519,7 +2579,7 @@ SITE_JS = r"""(() => {
 
     $('#btn-start-l11').addEventListener('click', () => openChapter('L11', 'ch01'));
     $('#btn-start-quiz').addEventListener('click', () => initQuizView('L11'));
-    $('#btn-start-official').addEventListener('click', () => initOfficialView('115-4'));
+    $('#btn-start-official').addEventListener('click', () => initOfficialView('ALL'));
 
     $('#q-vol').addEventListener('change', populateQuizChapters);
     $('#btn-launch-quiz').addEventListener('click', startQuizSession);

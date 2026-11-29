@@ -549,6 +549,37 @@ body {
 .vol-card-actions { display: flex; gap: 8px; }
 .vol-card-actions .btn { flex: 1; min-height: 38px; padding: 0 12px; font-size: 13.5px; }
 
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.resource-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color 160ms var(--ease), background 160ms var(--ease);
+}
+.resource-card:hover { border-color: var(--accent); background: var(--surface); }
+.resource-tag {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-deep);
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-border);
+  border-radius: 3px;
+  padding: 2px 8px;
+}
+.resource-card h3 { margin: 0; font-size: 17px; line-height: 1.38; color: var(--ink); }
+.resource-card p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-secondary); }
+
 .site-footer {
   margin-top: 52px;
   padding-top: 20px;

@@ -259,7 +259,7 @@ Every component is restrained, tactile, keyboard-navigable (`:focus-visible` 2px
 - **Curriculum Sidebar:** `288px` collapsible accordion rail grouping Primary (`L11`, `L12`) and Intermediate (`L21`–`L23`) volumes, top study-progress meter (`已研讀核心章節`), and green completion dots synced to `localStorage`.
 
 ### Official Exam Lookup Table (Signature Component)
-- Dense horizontal-scroll-safe table (`13.8px` sans-serif, `nowrap` headers) listing all `400` copyright-safe official alignment rows (`115-4`, `115-1`, `114-2`) with monospace IDs, bordered answer pills, concise topic summaries, and 1-click monospace section jump buttons (`1.1.3`, `4.1.6`) that deep-link straight to the corresponding heading inside the Reader.
+- Dense horizontal-scroll-safe table (`13.8px` sans-serif, `nowrap` headers) listing all `800` copyright-safe official alignment rows (Primary `114-4`–`115-4` + Intermediate `114-2`/`115-1`) with monospace IDs, bordered answer pills, concise topic summaries, and 1-click monospace section jump buttons (`1.1.3`, `4.1.6`) that deep-link straight to the corresponding heading inside the Reader.
 
 ## Do's and Don'ts
 

@@ -65,8 +65,8 @@ def check_pdf_ids(vol: str, pdf_path: Path) -> tuple[bool, list[str]]:
 
     id_patterns = [
         re.compile(r'\b(OFFICIAL-\d{3}-\d-L[12]\d-Q\d\d)\b'),
-        re.compile(r'\b(GUIDE-L2\d-\d-\d\d)\b'),
-        re.compile(r'\b(ERR-1150410-\d\d)\b'),
+        re.compile(r'\b(GUIDE-L[12]\d-\d+(?:\.\d+)?-\d\d)\b'),
+        re.compile(r'\b(ERR-(?:1150410|11404|PRI)-\d\d)\b'),
     ]
 
     expected_counts: dict[str, int] = {}

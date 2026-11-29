@@ -699,7 +699,7 @@
 
     $('#btn-start-l11').addEventListener('click', () => openChapter('L11', 'ch01'));
     $('#btn-start-quiz').addEventListener('click', () => initQuizView('L11'));
-    $('#btn-start-official').addEventListener('click', () => initOfficialView('115-4'));
+    $('#btn-start-official').addEventListener('click', () => initOfficialView('ALL'));
 
     $('#q-vol').addEventListener('change', populateQuizChapters);
     $('#btn-launch-quiz').addEventListener('click', startQuizSession);
