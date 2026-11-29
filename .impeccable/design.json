@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T07:15:00Z",
+  "title": "Design System: iPAS AI Application Planner Textbook Suite",
+  "extensions": {
+    "colorMeta": {
+      "harbor-teal": {
+        "role": "primary",
+        "displayName": "Harbor Teal",
+        "canonical": "#0F5C6E",
+        "tonalRamp": ["#062229", "#0A3641", "#0A4250", "#0F5C6E", "#247A8E", "#4FB3C7", "#BBD7DE", "#EBF4F6"]
+      },
+      "academic-indigo": {
+        "role": "secondary",
+        "displayName": "Academic Indigo",
+        "canonical": "#233F6B",
+        "tonalRamp": ["#0D192B", "#172B4B", "#233F6B", "#34568A", "#567BB5", "#7FA7E6", "#C3D3E7", "#EDF2F8"]
+      },
+      "trap-crimson": {
+        "role": "tertiary",
+        "displayName": "Trap Crimson",
+        "canonical": "#9B1C1C",
+        "tonalRamp": ["#3B0A0A", "#681212", "#9B1C1C", "#C23B3B", "#DC6262", "#F87171", "#E8B8B8", "#FDF2F2"]
+      },
+      "correct-forest": {
+        "role": "tertiary",
+        "displayName": "Correct Forest",
+        "canonical": "#166534",
+        "tonalRamp": ["#092B16", "#0F4724", "#166534", "#218447", "#36A861", "#4ADE80", "#B5DFC5", "#EFF9F3"]
+      },
+      "rule-amber": {
+        "role": "tertiary",
+        "displayName": "Rule Amber",
+        "canonical": "#9A4A06",
+        "tonalRamp": ["#3B1B02", "#683104", "#9A4A06", "#C26A18", "#E09134", "#FBBF24", "#E8CA9B", "#FEF8EE"]
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#FCFCFA",
+        "tonalRamp": ["#0F151B", "#17202A", "#435261", "#5C6B7A", "#B6C4CF", "#D6DFE6", "#F3F5F7", "#FCFCFA"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Home hero masthead and PDF cover titles." },
+      "headline": { "displayName": "Headline", "purpose": "Chapter opening headings with volume-accent rule." },
+      "title": { "displayName": "Title", "purpose": "Section headings and overview band headings." },
+      "body": { "displayName": "Prose Body", "purpose": "Long-form Traditional Chinese serif textbook prose (max 72ch)." },
+      "ui-body": { "displayName": "UI Body", "purpose": "Controls, quiz options, and reference tables." },
+      "label": { "displayName": "Label", "purpose": "Badges, metadata captions, and metric headers." },
+      "mono": { "displayName": "Monospace", "purpose": "Exam codes, simulation IDs, formulas, and code snippets." }
+    },
+    "shadows": [
+      { "name": "card-grounding", "value": "0 1px 2px rgba(23, 32, 42, 0.06)", "purpose": "Subtle resting separation for elevated overview cards." },
+      { "name": "overlay-dialog", "value": "0 16px 40px rgba(23, 32, 42, 0.22)", "purpose": "Modal search dialog and slide-over mobile navigation drawer." }
+    ],
+    "motion": [
+      { "name": "ease-editorial", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Quiet, decisive deceleration for button hovers, tabs, and drawer transitions (150ms–200ms)." },
+      { "name": "reduced-motion", "value": "0.01ms !important", "purpose": "Honors prefers-reduced-motion by disabling smooth scrolling and transition durations." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "720px" },
+      { "name": "drawer", "value": "960px" },
+      { "name": "toc-collapse", "value": "1220px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (Intermediate Harbor Teal)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action for Intermediate volumes, quiz launch, and global CTAs.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">開始作答</button>",
+      "css": ".ds-btn-primary { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 4px; border: 1px solid transparent; background: var(--accent, #0F5C6E); color: #FFFFFF; font-family: \"Noto Sans TC\", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 160ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-primary:hover { background: var(--accent-deep, #0A4250); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent, #0F5C6E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Button (Level 1 Academic Indigo)",
+      "kind": "button",
+      "refersTo": "button-primary-level1",
+      "description": "Track-coded primary CTA for Primary certification volumes (L11, L12).",
+      "html": "<button type=\"button\" class=\"ds-btn-indigo\">開始閱讀初級 L11</button>",
+      "css": ".ds-btn-indigo { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 4px; border: 1px solid transparent; background: var(--indigo, #233F6B); color: #FFFFFF; font-family: \"Noto Sans TC\", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 160ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-indigo:hover { background: var(--indigo-deep, #172B4B); } .ds-btn-indigo:focus-visible { outline: 2px solid var(--indigo, #233F6B); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Paired secondary action for volume mock exams and pagination.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">本冊測驗</button>",
+      "css": ".ds-btn-secondary { appearance: none; display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px; border-radius: 4px; border: 1px solid var(--hairline-strong, #B6C4CF); background: var(--surface-elevated, #FFFFFF); color: var(--ink, #17202A); font-family: \"Noto Sans TC\", sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1); } .ds-btn-secondary:hover { border-color: var(--accent, #0F5C6E); color: var(--accent-deep, #0A4250); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent, #0F5C6E); outline-offset: 2px; }"
+    },
+    {
+      "name": "Volume Overview Card",
+      "kind": "card",
+      "refersTo": "card-volume",
+      "description": "Clean hairline textbook volume card with track pill, auto-computed counts, and dual Read/Quiz actions.",
+      "html": "<article class=\"ds-vol-card\"><div class=\"ds-vol-top\"><span class=\"ds-vol-pill\">L11</span><span class=\"ds-vol-track\">初級第 I 冊｜必考科目一</span></div><h3 class=\"ds-vol-title\">人工智慧基礎概論</h3><div class=\"ds-vol-stats\"><span>9 章</span><span>公告試題對位 50 題</span><span>模擬題 35 題</span></div></article>",
+      "css": ".ds-vol-card { background: var(--surface-elevated, #FFFFFF); border: 1px solid var(--hairline-strong, #B6C4CF); border-radius: 4px; padding: 20px; box-shadow: 0 1px 2px rgba(23, 32, 42, 0.06); font-family: \"Noto Sans TC\", sans-serif; transition: border-color 160ms cubic-bezier(0.2, 0, 0, 1); } .ds-vol-card:hover { border-color: var(--indigo, #233F6B); } .ds-vol-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; } .ds-vol-pill { font-family: \"DejaVu Sans Mono\", monospace; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 3px; background: var(--indigo, #233F6B); color: #FFFFFF; } .ds-vol-track { font-size: 12px; color: var(--ink-muted, #5C6B7A); } .ds-vol-title { margin: 0 0 12px 0; font-size: 18px; color: var(--ink, #17202A); } .ds-vol-stats { display: flex; gap: 12px; font-size: 13px; color: var(--ink-secondary, #435261); padding-top: 10px; border-top: 1px solid var(--hairline, #D6DFE6); }"
+    },
+    {
+      "name": "Knowledge Tier Badges",
+      "kind": "chip",
+      "refersTo": "badge-core",
+      "description": "Print-safe four-tier syllabus badges combining fill, border style, and explicit Chinese labels.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-core\">核心必考</span><span class=\"ds-badge ds-badge-supp\">官方補充</span><span class=\"ds-badge ds-badge-ext\">產業延伸</span><span class=\"ds-badge ds-badge-ver\">版本敏感</span></div>",
+      "css": ".ds-badge-row { display: flex; flex-wrap: wrap; gap: 8px; font-family: \"Noto Sans TC\", sans-serif; } .ds-badge { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 3px; } .ds-badge-core { background: var(--accent, #0F5C6E); color: #FFFFFF; } .ds-badge-supp { background: var(--accent-tint, #EBF4F6); color: var(--accent-deep, #0A4250); border: 1px solid var(--accent-border, #BBD7DE); } .ds-badge-ext { background: transparent; color: var(--ink-secondary, #435261); border: 1px dashed var(--hairline-strong, #B6C4CF); } .ds-badge-ver { background: var(--amber-tint, #FEF8EE); color: var(--amber, #9A4A06); border: 1px solid var(--amber-border, #E8CA9B); }"
+    },
+    {
+      "name": "Search Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "High-contrast filter input used in official exam lookup and global search.",
+      "html": "<input type=\"search\" class=\"ds-input\" placeholder=\"例如：MCP、SKILL.md、RLM、TCO、基本法...\" aria-label=\"關鍵字搜尋\" />",
+      "css": ".ds-input { width: 100%; min-height: 40px; padding: 0 12px; border: 1px solid var(--hairline-strong, #B6C4CF); border-radius: 4px; background: var(--bg, #FCFCFA); color: var(--ink, #17202A); font-family: \"Noto Sans TC\", sans-serif; font-size: 14px; } .ds-input:focus-visible { outline: 2px solid var(--accent, #0F5C6E); outline-offset: 2px; border-color: var(--accent, #0F5C6E); }"
+    },
+    {
+      "name": "Editorial Trap Callout",
+      "kind": "custom",
+      "refersTo": "callout-trap",
+      "description": "Signature textbook warning block pairing a crisp inline stroke SVG icon with a tinted crimson header strip.",
+      "html": "<div class=\"ds-callout-trap\"><div class=\"ds-callout-head\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\"/></svg><span>常見陷阱與錯誤觀念</span></div><div class=\"ds-callout-body\">切勿把大型語言模型的能力誤判為通用人工智慧（AGI）。</div></div>",
+      "css": ".ds-callout-trap { border: 1px solid var(--danger-border, #E8B8B8); border-radius: 4px; overflow: hidden; background: var(--surface-elevated, #FFFFFF); font-family: \"Noto Sans TC\", sans-serif; } .ds-callout-head { display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--danger-tint, #FDF2F2); color: var(--danger, #9B1C1C); border-bottom: 1px solid var(--danger-border, #E8B8B8); font-size: 13.5px; font-weight: 700; } .ds-callout-body { padding: 12px 16px; font-family: \"Noto Serif TC\", serif; font-size: 15px; line-height: 1.75; color: var(--ink, #17202A); }"
+    },
+    {
+      "name": "Primary Navigation Tab Strip",
+      "kind": "nav",
+      "refersTo": "button-secondary",
+      "description": "Four-mode topbar view switcher transitioning to an equal-width 4-column mobile bar below 720px.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"主要導覽\"><button type=\"button\" class=\"ds-nav-tab is-active\">總覽</button><button type=\"button\" class=\"ds-nav-tab\">教材閱讀</button><button type=\"button\" class=\"ds-nav-tab\">互動測驗</button><button type=\"button\" class=\"ds-nav-tab\">官方試題索引</button></nav>",
+      "css": ".ds-nav { display: inline-flex; gap: 4px; font-family: \"Noto Sans TC\", sans-serif; } .ds-nav-tab { appearance: none; background: transparent; border: 1px solid transparent; color: var(--ink-secondary, #435261); font-size: 14px; font-weight: 500; padding: 8px 13px; min-height: 40px; border-radius: 4px; cursor: pointer; transition: background 160ms cubic-bezier(0.2, 0, 0, 1), color 160ms cubic-bezier(0.2, 0, 0, 1); } .ds-nav-tab:hover { background: var(--surface, #F3F5F7); color: var(--ink, #17202A); } .ds-nav-tab.is-active { background: var(--accent-tint, #EBF4F6); color: var(--accent-deep, #0A4250); border-color: var(--accent-border, #BBD7DE); font-weight: 700; } .ds-nav-tab:focus-visible { outline: 2px solid var(--accent, #0F5C6E); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editorial Reference Desk",
+    "overview": "This design system treats technical certification study as calm, serious publishing rather than gamified ed-tech. Every surface — whether a print-ready A4 PDF textbook compiled via tools/build_pdf.py or the static responsive web reader and interactive mock-exam workbench generated by tools/build_site.py into docs/ — favors ink clarity, disciplined typographic hierarchy, and semantic restraint so learners can study dense AI, statistics, and regulatory concepts for two hours without visual fatigue.\n\nThe visual language balances two complementary modes: Read Mode (warm paper ground, serif prose constrained to 68–72 characters, crisp tables, and quiet marginalia) and Operate Mode (structured filters, keyboard-accessible quiz cards, instant per-option rationales, and bidirectional official exam lookup). Decorative gradients, glassmorphism, floating orbs, and system emoji UI icons are explicitly rejected so that color and icons carry unambiguous exam-relevant meaning — including when printed on monochrome laser printers.",
+    "keyCharacteristics": [
+      "Warm off-white paper canvas paired with high-contrast charcoal ink (>= 13:1 body contrast) and a calibrated slate dark theme for late-night reading.",
+      "Dual-track accent encoding: Deep Academic Indigo distinguishes Primary-level volumes (L11, L12), while Deep Harbor Teal anchors Intermediate-level volumes (L21, L22, L23) and global shell navigation.",
+      "Editorial hairline structure — horizontal masthead rules, crisp 1px borders, and semantic top-accented callout headers — replacing repetitive heavy left-bar-on-rounded-box chrome.",
+      "Unified inline stroke SVG iconography across PDF and Web so every callout, button, and control renders crisply at any DPI without OS emoji drift."
+    ],
+    "rules": [
+      {
+        "name": "The Track-Coded Accent Rule",
+        "body": "Use Academic Indigo exclusively for Primary (L11, L12) identity and Harbor Teal for Intermediate (L21, L22, L23) and global shell actions; never mix both accents inside the same chapter reading canvas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Print-Safe Semantics Rule",
+        "body": "Never rely on fill color alone to distinguish tiers or answers: combine stroke borders (solid, dashed, hairline), explicit Traditional Chinese text labels (核心必考, 官方補充, 產業延伸, ✓, ✕), and shape cues so monochrome printing preserves full meaning.",
+        "section": "colors"
+      },
+      {
+        "name": "The Dual-Script Measure Rule",
+        "body": "Constrain long-form prose columns to 72ch on web (~36–40 CJK characters per line) and generous 22mm / 18mm A4 print margins so eye return stays effortless.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numerals Rule",
+        "body": "Enable font-variant-numeric: tabular-nums globally so exam counts, TCO calculations, score banners, and official question numbers align cleanly vertically.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Reading containers, callouts, tables, and quiz option rows stay completely flat; elevation shadows appear only on top-level overview cards and modal overlays.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No-Clashing-Accent-Border Rule",
+        "body": "Never place a thick colored accent border (border-left or border-top >= 3px) directly on a rounded card; convey card track identity through badges, button accents, or full-bleed square-edged masthead dividers instead.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do match volume accent colors strictly to certification track — Academic Indigo (#233F6B) for Primary (L11, L12) and Harbor Teal (#0F5C6E) for Intermediate (L21, L22, L23).",
+      "Do use inline stroke SVG icons (16px–18px, stroke-width: 1.8–2) for all UI controls and textbook callout headers so PDF and Web look identical across operating systems.",
+      "Do wrap every Markdown and data table in .table-scroll (overflow-x: auto) and test scrollWidth === innerWidth at 390px mobile width.",
+      "Do preserve prefers-reduced-motion: reduce support and >= 4.5:1 contrast in both light (#FCFCFA) and dark (#0F151B) themes.",
+      "Do derive both A4 PDF (tools/build_pdf.py) and static Web (tools/build_site.py) from the single Markdown source of truth under book/ and shared/."
+    ],
+    "donts": [
+      "Don't place thick left or top accent borders (>= 3px) directly on rounded cards (border-radius > 0), which creates visual corner clash.",
+      "Don't use system emojis (⚠️, 💡, 🎯, 📚) as UI or callout icons in rendered HTML or print PDF.",
+      "Don't add decorative background gradients, glassmorphism, glow effects, or ALL-CAPS English eyebrow kickers above Chinese headings.",
+      "Don't rely solely on color fills to convey exam tier badges or quiz correctness without accompanying text labels or border-style differences.",
+      "Don't introduce external CDN runtime dependencies (Google Fonts, icon CDNs, JS frameworks) into docs/; keep the web bundle 100% self-contained for offline and GitHub Pages use."
+    ]
+  }
+}

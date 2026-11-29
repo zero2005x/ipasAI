@@ -5,6 +5,12 @@ __pycache__/
 
 # 暫存與審閱截圖
 tmp/
+.codegraph/
+.taste-skill/
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/config.local.json
 
 # 本地非公開素材與官方原卷（杜絕著作權爭議）
 尚未整理/
