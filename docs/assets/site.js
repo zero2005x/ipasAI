@@ -251,7 +251,7 @@
     const tocList = $('#page-toc-list');
     if (ch.toc && ch.toc.length) {
       tocList.innerHTML = ch.toc.map(item =>
-        `<a class="toc-a lvl-${item.level}" href="#${item.id}" data-toc-id="${item.id}">${escapeHtml(item.text)}</a>`
+        `<a class="toc-a lvl-${item.level}" href="#read/${vol}/${ch.id}/${item.id}" data-toc-id="${item.id}">${escapeHtml(item.text)}</a>`
       ).join('');
       setupTocObserver(ch.toc);
     } else {
@@ -376,6 +376,7 @@
     populateQuizChapters();
     saveWrong();
     setView('quiz');
+    history.replaceState(null, '', '#quiz');
   }
 
   function populateQuizChapters() {
@@ -468,7 +469,7 @@
       }
       return `<div class="${cls}" role="button" tabindex="0" data-pick="${ltr}">
         <span class="opt-label">(${ltr})</span>
-        <span class="opt-text">${escapeHtml(q.options[ltr])}</span>
+        <span class="opt-text">${(q.optionsHtml && q.optionsHtml[ltr]) || escapeHtml(q.options[ltr])}</span>
       </div>`;
     }).join('');
 
@@ -593,6 +594,7 @@
     if (presetExam) $('#off-exam').value = presetExam;
     renderOfficialTable();
     setView('official');
+    history.replaceState(null, '', '#official');
   }
 
   function renderOfficialTable() {
@@ -748,7 +750,7 @@
         $('#q-mode').value = preset.dataset.presetMode;
         $('#q-count').value = preset.dataset.presetCount;
         $('#q-wrong-only').checked = false;
-        launchQuiz();
+        startQuizSession();
       }
     });
 
@@ -775,7 +777,13 @@
     if (hash.startsWith('read/')) {
       const [, v, c, a] = hash.split('/');
       if (v && c) {
-        if (state.view === 'reader' && state.currentVol === v && state.currentChapter === c && !a) return;
+        if (state.view === 'reader' && state.vol === v && state.chapterId === c) {
+          if (a) {
+            const target = document.getElementById(a);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          return;
+        }
         await openChapter(v, c, a || '');
         return;
       }

@@ -10,9 +10,9 @@ import re
 import subprocess
 import sys
 
-HEAD = re.compile(r"^(\d{1,2}\.\d{1,2}(?:\.\d{1,2})*\s+[^\s）)。，、%]|模擬題 SIM-L\d{5}-\d{3}$|題組 SET-|第\s*\d+\s*章\s)")
+HEAD = re.compile(r"^(?:\d{1,2}\.\d{1,2}(?:\.\d{1,2})*\s+[^\s）)。，、%][^\n]*?(?<![」』。，；：])$|模擬題 SIM-L\d{5}-\d{3}$|題組 SET-|第\s*\d+\s*章\s)")
 LABEL = re.compile(r"^(核心必考|官方補充|產業延伸|版本敏感|模擬題 SIM-L\d{5}-\d{3} ｜.*)$")
-FOLIO = re.compile(r"^\d{1,3}$")
+FOLIO = re.compile(r"^(?:[—–-]\s*)?\d{1,3}(?:\s*[—–-])?$")
 
 
 def pages(pdf: str) -> list[list[str]]:

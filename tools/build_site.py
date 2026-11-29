@@ -22,7 +22,7 @@ if hasattr(sys.stdout, "reconfigure"):
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from book_files import read_expanded, render_stats, volume_dir, volume_files  # noqa: E402
-from build_pdf import BOOK_VERSION, REVIEW_DATE, VOLUME_META, extract_sim_questions, md_to_html  # noqa: E402
+from build_pdf import BOOK_VERSION, REVIEW_DATE, VOLUME_META, extract_sim_questions, inline, md_to_html  # noqa: E402
 from recount_stats import recount  # noqa: E402
 
 ALL_VOLUMES = ("L11", "L12", "L21", "L22", "L23")
@@ -51,6 +51,9 @@ def parse_sim_bank(vol: str, ch_id: str, ch_title: str, raw_md: str) -> list[dic
     i = 0
     while i < len(lines):
         line = lines[i]
+        if line.startswith(("## ", "### ")):
+            current_set = None
+            set_context = []
         m_set = re.match(r"^####\s*題組\s*(SET-[^\n]+)", line)
         if m_set:
             current_set = m_set.group(1).strip()
@@ -129,6 +132,7 @@ def parse_sim_bank(vol: str, ch_id: str, ch_title: str, raw_md: str) -> list[dic
                 "stemHtml": md_to_html(full_stem_md.strip()),
                 "stemText": strip_tags(md_to_html(full_stem_md.strip())),
                 "options": options,
+                "optionsHtml": {k: inline(v) for k, v in options.items()},
                 "answer": ans_letter,
                 "explanationHtml": md_to_html("\n\n".join(exp_lines)),
             })
@@ -208,6 +212,8 @@ def build_data() -> dict:
         files = volume_files(vol)
         vol_chapters = []
         manifest_chapters = []
+        vol_officials: list[dict] = []
+        vol_anchor_map: dict[str, tuple[str, str]] = {}
 
         for f in files:
             raw_md = render_stats(read_expanded(f), stats)
@@ -230,7 +236,7 @@ def build_data() -> dict:
             ch_sims = parse_sim_bank(vol, doc_id, title, raw_md) if kind == "chapter" else []
             ch_officials = parse_official_index(vol, doc_id, title, raw_md) if kind == "chapter" else []
             quiz_bank.extend(ch_sims)
-            official_index.extend(ch_officials)
+            vol_officials.extend(ch_officials)
 
             # Render chapter HTML (strip inline SIM answers & replace with interactive placeholder for web)
             card_md, _ = extract_sim_questions(raw_md)
@@ -242,6 +248,8 @@ def build_data() -> dict:
                 raw_html,
             )
             web_html, toc = enhance_web_html(raw_html)
+            for t_item in toc:
+                vol_anchor_map[t_item["id"]] = (doc_id, title)
 
             vol_chapters.append({
                 "id": doc_id,
@@ -286,6 +294,14 @@ def build_data() -> dict:
                         "s": t_item["text"],
                         "body": t_item["text"],
                     })
+
+        for row in vol_officials:
+            if row["anchor"] and row["anchor"] in vol_anchor_map:
+                target_ch, target_title = vol_anchor_map[row["anchor"]]
+                if target_ch != row["chapter"]:
+                    row["chapter"] = target_ch
+                    row["chapterTitle"] = target_title
+        official_index.extend(vol_officials)
 
         (DATA_DIR / f"vol_{vol}.json").write_text(
             json.dumps({"volume": vol, "meta": meta, "stats": stats, "chapters": vol_chapters},
@@ -2131,7 +2147,7 @@ SITE_JS = r"""(() => {
     const tocList = $('#page-toc-list');
     if (ch.toc && ch.toc.length) {
       tocList.innerHTML = ch.toc.map(item =>
-        `<a class="toc-a lvl-${item.level}" href="#${item.id}" data-toc-id="${item.id}">${escapeHtml(item.text)}</a>`
+        `<a class="toc-a lvl-${item.level}" href="#read/${vol}/${ch.id}/${item.id}" data-toc-id="${item.id}">${escapeHtml(item.text)}</a>`
       ).join('');
       setupTocObserver(ch.toc);
     } else {
@@ -2256,6 +2272,7 @@ SITE_JS = r"""(() => {
     populateQuizChapters();
     saveWrong();
     setView('quiz');
+    history.replaceState(null, '', '#quiz');
   }
 
   function populateQuizChapters() {
@@ -2348,7 +2365,7 @@ SITE_JS = r"""(() => {
       }
       return `<div class="${cls}" role="button" tabindex="0" data-pick="${ltr}">
         <span class="opt-label">(${ltr})</span>
-        <span class="opt-text">${escapeHtml(q.options[ltr])}</span>
+        <span class="opt-text">${(q.optionsHtml && q.optionsHtml[ltr]) || escapeHtml(q.options[ltr])}</span>
       </div>`;
     }).join('');
 
@@ -2473,6 +2490,7 @@ SITE_JS = r"""(() => {
     if (presetExam) $('#off-exam').value = presetExam;
     renderOfficialTable();
     setView('official');
+    history.replaceState(null, '', '#official');
   }
 
   function renderOfficialTable() {
@@ -2628,7 +2646,7 @@ SITE_JS = r"""(() => {
         $('#q-mode').value = preset.dataset.presetMode;
         $('#q-count').value = preset.dataset.presetCount;
         $('#q-wrong-only').checked = false;
-        launchQuiz();
+        startQuizSession();
       }
     });
 
@@ -2655,7 +2673,13 @@ SITE_JS = r"""(() => {
     if (hash.startsWith('read/')) {
       const [, v, c, a] = hash.split('/');
       if (v && c) {
-        if (state.view === 'reader' && state.currentVol === v && state.currentChapter === c && !a) return;
+        if (state.view === 'reader' && state.vol === v && state.chapterId === c) {
+          if (a) {
+            const target = document.getElementById(a);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          return;
+        }
         await openChapter(v, c, a || '');
         return;
       }
