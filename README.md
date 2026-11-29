@@ -4,8 +4,9 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Content-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Version: v0.4.0](https://img.shields.io/badge/Version-v0.4.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/releases)
-[![PDF Engine](https://img.shields.io/badge/PDF%20Engine-Chrome%20Headless%20%7C%20WeasyPrint-success.svg)](https://github.com/zero2005x/ipasAI/releases)
+[![Version: v0.4.0](https://img.shields.io/badge/Version-v0.4.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/releases/tag/v0.4.0)
+[![Online Textbook](https://img.shields.io/badge/Online%20Textbook-GitHub%20Pages-233F6B.svg)](https://zero2005x.github.io/ipasAI/)
+[![PDF Engine](https://img.shields.io/badge/PDF%20Engine-Chrome%20Headless%20%7C%20WeasyPrint-success.svg)](https://github.com/zero2005x/ipasAI/releases/tag/v0.4.0)
 [![Language: 繁體中文](https://img.shields.io/badge/Language-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-red.svg)](https://github.com/zero2005x/ipasAI)
 
 > iPAS AI 應用規劃師考綱教科書 **v0.4** 開源版 — **初級（L11、L12）＋ 中級（L21、L22、L23）全套五冊 50 章 931 頁** + **297 題原創情境模擬題** + **800 題官方公告試題雙向索引（初級 114-4～115-4 全五場＋中級 114-2／115-1 全兩場）** + **179 題官方學習指引練習題對位** + **雙軌輸出（A4 印刷級 PDF ＆ 零依賴互動線上閱讀站）**
@@ -16,16 +17,16 @@
 
 ## 全系列五冊總覽與雙軌閱讀
 
-### 1. 線上互動教科書與模擬測驗（`docs/` — GitHub Pages Ready）
+### 1. 線上互動教科書與模擬測驗（[線上直接閱讀](https://zero2005x.github.io/ipasAI/) · GitHub Pages）
 
-`docs/index.html` 為純靜態、零外部 CDN 依賴的響應式網頁應用，支援：
+`docs/index.html` 為純靜態、零執行期依賴的響應式網頁應用，支援：
 - **全套五冊線上閱讀**：雙色系辨識（初級深學院靛藍／中級深海青）、深淺色切換、字級調整（`A-`/`A+`）、右側章節大綱與本機研讀進度追蹤。
 - **互動模擬測驗引擎**：內建 **297 題** 原創情境題，支援「練習模式（即時解析）」與「計時模擬考模式（70 分門檻＋自動錯題本）」。
 - **800 題官方公告試題雙向索引**：嚴守著作權不轉載原題幹，支援依場次（初級 `114-4`～`115-4`、中級 `114-2`／`115-1`）、科目與關鍵字反查官方答案、原卷頁次，並一鍵跳至對應教材節次。
 - **官方免費學習資源直連**：首頁與附錄同步整合 [iPAS 官方學習資源頁](https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources)、經濟部產發署《[製造業 AI 升級引擎](https://eii.nat.gov.tw/aimfg/ai_learning)》與《[中小企業網路大學校 AI 專區](https://www.smelearning.org.tw/classes_zone.php?zid=45)》。
 - **全書離線搜尋**：支援快捷鍵 `/` 或 `Ctrl+K` 瞬時檢索五冊核心概念。
 
-> **本地預覽方式**：於專案根目錄執行 `python -m http.server 8000 -d docs`，再以瀏覽器開啟 `http://localhost:8000/` 即可使用；或於 GitHub Repository Settings → Pages 選擇 Branch + `/docs` 目錄直接發布。
+> **線上閱讀**：直接開啟 **[https://zero2005x.github.io/ipasAI/](https://zero2005x.github.io/ipasAI/)** 即可使用；**本地預覽**：於專案根目錄執行 `python -m http.server 8000 -d docs`，再以瀏覽器開啟 `http://localhost:8000/`。
 
 ### 2. A4 印刷級課本風 PDF（`tools/build_pdf.py`）
 
@@ -38,7 +39,7 @@
 | **中級第 III 冊** | **L23** | 機器學習技術與應用（90 分鐘／機器學習路線） | 12 章 | 184 頁 | 100 題（114-2、115-1） | 40 題 | 78 題（含程式判讀 24 題） |
 | **全系列總計** | **5 冊** | **初級＋中級完整備考體系** | **50 章** | **931 頁** | **800 題（16 份全覆蓋）** | **179 題** | **297 題** |
 
-> 歷史中級 v0.3 Release PDF 可見 **[GitHub Releases 頁面](https://github.com/zero2005x/ipasAI/releases)**；本分支支援透過 `python -B tools/build_pdf.py --all` 於本地一鍵編譯全部五冊最新 v0.4 PDF（輸出至 `build/<VOL>/<VOL>_v0.4.pdf`）。
+> 全套五冊 **v0.4.0 正式版 PDF** 已發布於 **[GitHub Releases（v0.4.0）](https://github.com/zero2005x/ipasAI/releases/tag/v0.4.0)** 可直接下載；亦可執行 `python -B tools/build_pdf.py --all` 於本地一鍵重新編譯全部五冊（輸出至 `build/<VOL>/<VOL>_v0.4.pdf`）。
 
 ---
 
