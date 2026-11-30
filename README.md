@@ -4,9 +4,9 @@
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Content-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![Version: v0.4.0](https://img.shields.io/badge/Version-v0.4.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/releases/tag/v0.4.0)
+[![Version: v0.4.0](https://img.shields.io/badge/Version-v0.4.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/tree/v0.4.0)
 [![Online Textbook](https://img.shields.io/badge/Online%20Textbook-GitHub%20Pages-233F6B.svg)](https://zero2005x.github.io/ipasAI/)
-[![PDF Engine](https://img.shields.io/badge/PDF%20Engine-Chrome%20Headless%20%7C%20WeasyPrint-success.svg)](https://github.com/zero2005x/ipasAI/releases/tag/v0.4.0)
+[![PDF Engine](https://img.shields.io/badge/PDF%20Engine-Chrome%20Headless%20%7C%20WeasyPrint-success.svg)](tools/build_pdf.py)
 [![Language: 繁體中文](https://img.shields.io/badge/Language-%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87-red.svg)](https://github.com/zero2005x/ipasAI)
 
 > iPAS AI 應用規劃師考綱教科書 **v0.4** 開源版 — **初級（L11、L12）＋ 中級（L21、L22、L23）全套五冊 50 章 952 頁** + **297 題原創情境模擬題** + **950 題官方公告試題雙向索引（初級 114-4～115-4 全五場＋中級 114-2～115-2 全三場）** + **179 題官方學習指引練習題對位** + **雙軌輸出（A4 印刷級 PDF ＆ 零依賴互動線上閱讀站）**
@@ -39,7 +39,7 @@
 | **中級第 III 冊** | **L23** | 機器學習技術與應用（90 分鐘／機器學習路線） | 12 章 | 192 頁 | 150 題（114-2、115-1、115-2） | 40 題 | 78 題（含程式判讀 24 題） |
 | **全系列總計** | **5 冊** | **初級＋中級完整備考體系** | **50 章** | **952 頁** | **950 題（19 份全覆蓋）** | **179 題** | **297 題** |
 
-> 全套五冊 **v0.4.0 正式版 PDF** 已發布於 **[GitHub Releases（v0.4.0）](https://github.com/zero2005x/ipasAI/releases/tag/v0.4.0)** 可直接下載；亦可執行 `python -B tools/build_pdf.py --all` 於本地一鍵重新編譯全部五冊（輸出至 `build/<VOL>/<VOL>_v0.4.pdf`）。
+> 如需 v0.4.0 的五冊 PDF，請在[此標籤的原始碼](https://github.com/zero2005x/ipasAI/tree/v0.4.0)根目錄執行 `python -B tools/build_pdf.py --all`。各冊會輸出至 `build/<VOL>/<VOL>_v0.4.pdf`。
 
 ---
 
@@ -51,7 +51,9 @@
 
 ---
 
-## v0.4 核心升級亮點
+## v0.4.0 版本紀錄（2026-11-30）
+
+本版收錄初級 L11、L12 與中級 L21、L22、L23，共五冊。115 年第二次中級公告試題共 150 題，已逐題對應至中級三冊的考綱章節。[版本標籤](https://github.com/zero2005x/ipasAI/tree/v0.4.0) · [試題對位報告](audit/115-2中級公告試題對位報告_1151130.md)
 
 - **新增初級兩冊完整書稿（L11、L12）與 115-4 試題深度整合**：
   - 全數 100 題 **115 年第 4 次初級公告試題（115.11.07）** 皆已精準對位至對應三級章節，並補齊最新實務與法制考點：《人工智慧基本法》高風險標示警語、遞迴語言模型（RLM）、Model Collapse、Context Rot、MCP（Resources／Prompts／Tools 與共用 Server）、`SKILL.md` 排除條件、Vibe Coding、LLM-as-a-Judge、Agentic AI 風險分級、3 年平均年 TCO 試算、反事實公平性測試與間接提示注入防禦。
