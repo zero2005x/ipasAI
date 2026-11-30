@@ -70,7 +70,8 @@ VOLUME_META = {
         "primary_deep": "#0A4250",
         "primary_tint": "#EBF4F6",
         "primary_border": "#BDD8DE",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1 索引與 115-4 新考點",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
+        "review_date": "中華民國 115 年 11 月 30 日",
     },
     "L22": {
         "level": "中級",
@@ -82,7 +83,8 @@ VOLUME_META = {
         "primary_deep": "#0A4250",
         "primary_tint": "#EBF4F6",
         "primary_border": "#BDD8DE",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1 索引與 115-4 新考點",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
+        "review_date": "中華民國 115 年 11 月 30 日",
     },
     "L23": {
         "level": "中級",
@@ -94,7 +96,8 @@ VOLUME_META = {
         "primary_deep": "#0A4250",
         "primary_tint": "#EBF4F6",
         "primary_border": "#BDD8DE",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1 索引與 115-4 新考點",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
+        "review_date": "中華民國 115 年 11 月 30 日",
     },
 }
 
@@ -1439,7 +1442,7 @@ def build_html(vol: str, stats: dict, files: list[Path], draft: bool = False) ->
       <div><div class="cover-stat-label">原創情境模擬題</div><div class="cover-stat-val">{stats.get("sim_total", "?")} 題</div></div>
     </div>
     <div class="cover-footnote">
-      本版查核日期：{REVIEW_DATE}｜對應考綱：經濟部 iPAS《評鑑內容範圍參考》115.06 版<br/>
+      本版查核日期：{meta.get("review_date", REVIEW_DATE)}｜對應考綱：經濟部 iPAS《評鑑內容範圍參考》115.06 版<br/>
       開源授權：教材內容 CC BY-NC-SA 4.0 · 編譯工具 MIT License｜本教材為社群自學開放教材，非經濟部官方出版品
     </div>
   </div>

@@ -311,7 +311,7 @@ def check_index_rows(text: str, vol: str | None = None) -> list[dict]:
                     })
     if vol:
         is_primary = vol in ("L11", "L12")
-        exams = ("114-4", "115-1", "115-2", "115-3", "115-4") if is_primary else ("114-2", "115-1")
+        exams = ("114-4", "115-1", "115-2", "115-3", "115-4") if is_primary else ("114-2", "115-1", "115-2")
         expected = {(exam, q) for exam in exams for q in range(1, 51)}
         missing = sorted(expected - set(found))
         if missing:
