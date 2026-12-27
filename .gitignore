@@ -15,6 +15,15 @@ tmp/
 # 本地非公開素材與官方原卷（杜絕著作權爭議）
 尚未整理/
 
+# 官方學習指引與公告試題全文擷取（只留本機；公開版僅保留 *_answers.json）
+sources_extracted/guide_L*.txt
+sources_extracted/guide_L*.json
+sources_extracted/exam_*_L[12][123].txt
+sources_extracted/exam_*_L[12][123].json
+content/*_guide_clean.txt
+content/*_guide_compact.txt
+content/*_exam_*_raw.json
+
 # 執行測試產生的暫存資料
 anonymized.csv
 .DS_Store
