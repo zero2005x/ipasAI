@@ -59,6 +59,7 @@
 | GOV-AI-BASIC-ACT | 人工智慧基本法（115.01.14 公布施行） | 法律 | 已納入共用附錄 A |
 | GOV-EY-GENAI | 行政院及所屬機關（構）使用生成式 AI 參考指引 | 行政院內部規範 | 已納入共用附錄 A |
 | GOV-PDPA | 個人資料保護法 | 法律 | 已對照資料最小化與委外生命週期管理 |
+| GOV-TIPO-GENAI-CR | 經濟部智慧財產局《生成式人工智慧著作權指引 1.0 版》 | 參考、引導性資訊（不具法律拘束力） | 115.12.24 公告；查核日 115.12.27 |
 
 - **官方免費下載與課程入口**：[iPAS AI 應用規劃師學習資源頁](https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources)、經濟部產發署《[製造業 AI 升級引擎](https://eii.nat.gov.tw/aimfg/ai_learning)》、經濟部《[中小企業網路大學校 AI 專區](https://www.smelearning.org.tw/classes_zone.php?zid=45)》。
 

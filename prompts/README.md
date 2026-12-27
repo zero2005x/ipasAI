@@ -34,7 +34,7 @@
 | `prompts/L2x_task.md` | 各冊具體待辦 | 可 |
 | `shared/errata_1150410.json` | 學習指引勘誤表 19 條（結構化）＋用語對照 | 可 |
 | `shared/language_rules.json` | 15 則核准的絕對化用語改寫＋通用偵測 | 可 |
-| `sources_extracted/` | 官方 PDF 擷取原文、四份分析 CSV、115.06 範圍 | 不改（原始素材） |
+| `sources_extracted/` | 官方答案與頁次 JSON、四份分析 CSV、115.06 範圍（試題與學習指引全文只留本機 `尚未整理/`） | 不改（原始素材） |
 | `book/L2x/skeleton.md` | v0.2.0 原文重建（page-anchored） | **不可**，用工具重生 |
 | `book/L2x/toc.json` | 章節／節索引（偵測自正文） | **不可** |
 | `book/L2x/stats.json` | 所有讀者可見數字的唯一來源 | **不可** |
