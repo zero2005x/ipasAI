@@ -124,7 +124,7 @@
 ├── tools/                      # 自動化查核、統計同步、PDF 與靜態網站編譯工具鏈
 │   ├── recount_stats.py        # 自動統計 5 冊題數與分層比例
 │   ├── check_book.py           # 考綱規範、用語、絕對詞與官方答案精準查核
-│   ├── test_code_blocks.py     # Python 程式碼區塊語法檢測
+│   ├── test_code_blocks.py     # Python 程式碼區塊語法與嚴格執行驗證
 │   ├── build_pdf.py            # Markdown → v0.5.0 編輯部級 HTML → Chrome Headless PDF
 │   ├── build_site.py           # Markdown → 靜態 RWD 互動教科書與測驗網站 (docs/)
 │   ├── check_render_integrity.py  # HTML/PDF 字元多重集合與識別碼完整性驗證
@@ -144,7 +144,7 @@
 ### 環境需求
 - Python 3.10+
 - Google Chrome 或 Microsoft Edge（用於 Headless PDF 輸出）
-- NumPy、pandas（程式片段模擬執行）及 Node.js（網站語法檢查）
+- NumPy、pandas、SciPy、Matplotlib、Seaborn、PyTorch（程式片段驗證）及 Node.js（網站語法檢查）
 - poppler-utils（PDF 校驗需要，提供 `pdftotext` 與 `pdfinfo` 驗證功能）
 
 ### 常用指令
@@ -156,7 +156,7 @@ python -B tools/recount_stats.py L11 L12 L21 L22 L23
 # 2. 執行全五冊官方考綱嚴格檢查（0 錯誤、0 未審警告關卡）
 for v in L11 L12 L21 L22 L23; do python -B tools/check_book.py "$v" --strict; done
 
-# 3. 執行全書程式碼區塊語法檢查
+# 3. 執行全書程式碼區塊語法與執行驗證
 python -B tools/test_code_blocks.py
 
 # 4. 編譯全五冊 A4 編輯部級 PDF（輸出至 build/<VOL>/<VOL>_v0.5.0.pdf）

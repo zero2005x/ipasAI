@@ -1,36 +1,75 @@
-file	line	exception
-book/L22/v0.3/ch03.md	151	NameError: name 'a' is not defined
-book/L22/v0.3/ch03.md	283	NameError: name 'group_a' is not defined
-book/L22/v0.3/ch04.md	147	KeyError: ['a']
-book/L22/v0.3/ch05.md	337	FileNotFoundError: [Errno 2] No such file or directory: 'log.csv'
-book/L22/v0.3/ch06.md	223	AttributeError: 'DataFrame' object has no attribute 'status'
-book/L22/v0.3/ch06.md	232	AttributeError: 'DataFrame' object has no attribute 'groupBy'
-book/L22/v0.3/ch06.md	240	AttributeError: 'DataFrame' object has no attribute 'collect'
-book/L22/v0.3/ch06.md	263	KeyError: 'user_id'
-book/L22/v0.3/ch06.md	283	ModuleNotFoundError: No module named 'sklearn'
-book/L22/v0.3/ch06.md	297	ModuleNotFoundError: No module named 'statsmodels'
-book/L22/v0.3/ch06.md	391	AttributeError: 'DataFrame' object has no attribute 'status'
-book/L22/v0.3/ch06.md	468	AttributeError: 'DataFrame' object has no attribute 'collect'
-book/L22/v0.3/ch06.md	526	ModuleNotFoundError: No module named 'pyspark'
-book/L22/v0.3/ch07.md	133	AttributeError: 'DummyModel' object has no attribute 'n_components_'
-book/L22/v0.3/ch07.md	241	AttributeError: 'DummyModel' object has no attribute 'n_components_'
-book/L22/v0.3/ch07.md	300	ModuleNotFoundError: No module named 'sklearn'
-book/L22/v0.3/ch08.md	343	AttributeError: 'DummyModel' object has no attribute 'inertia_'
-book/L22/v0.3/ch08.md	534	AttributeError: 'DummyModel' object has no attribute 'score'
-book/L22/v0.3/ch08.md	595	ModuleNotFoundError: No module named 'sklearn'
-book/L22/v0.3/ch09.md	104	KeyError: "The following id_vars or value_vars are not present in the DataFrame: ['q1', 'q2', 'q3', 'q4']"
-book/L22/v0.3/ch11.md	111	KeyError: 'event_date'
-book/L23/v0.3/ch03.md	136	AttributeError: 'DummyModel' object has no attribute 'zero_grad'
-book/L23/v0.3/ch03.md	155	AttributeError: 'DummyModel' object has no attribute 'zero_grad'
-book/L23/v0.3/ch06.md	274	ModuleNotFoundError: No module named 'torchvision'
-book/L23/v0.3/ch06.md	327	NameError: name 'MaxPooling2D' is not defined
-book/L23/v0.3/ch06.md	514	ModuleNotFoundError: No module named 'tensorflow'
-book/L23/v0.3/ch07.md	139	NameError: name 'make_pipeline' is not defined
-book/L23/v0.3/ch07.md	186	NameError: name 'tf' is not defined
-book/L23/v0.3/ch09.md	212	ModuleNotFoundError: No module named 'sklearn'
-book/L23/v0.3/ch09.md	223	NameError: name 'imblearn' is not defined
-book/L23/v0.3/ch09.md	271	ModuleNotFoundError: No module named 'sklearn'
-book/L23/v0.3/ch09.md	483	ModuleNotFoundError: No module named 'sklearn'
-book/L23/v0.3/ch09.md	529	ModuleNotFoundError: No module named 'sklearn'
-book/L23/v0.3/ch10.md	118	AttributeError: 'DummyModel' object has no attribute 'best_params_'
-book/L23/v0.3/ch10.md	321	ModuleNotFoundError: No module named 'sklearn'
+file	line	prior_exception	classification	teaching_role	engine	status	detail_or_resolution
+book/L22/v0.3/ch01.md	114		正常教學／試題範例	normal	real:pandas+numpy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch01.md	223		正常教學／試題範例	normal	real:pandas+numpy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch01.md	247		正常教學／試題範例	normal	real:pandas+numpy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch02.md	107		正常教學／試題範例	normal	real:scipy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch02.md	209		正常教學／試題範例	normal	real:numpy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch03.md	151	NameError: name 'a' is not defined	測試環境缺漏	normal	real:scipy	PASS	補齊前置檢定樣本陣列 a, b, x_train, x_live（真實 scipy）
+book/L22/v0.3/ch03.md	283	NameError: name 'group_a' is not defined	測試環境缺漏	normal	real:scipy	PASS	補齊前置樣本 group_a, group_b（真實 scipy）
+book/L22/v0.3/ch04.md	147	KeyError: ['a']	測試環境缺漏（兼含教材刻意設計之反例／對照）	contrast	real:pandas+numpy	PASS	補齊 df 欄位 a、id（真實 pandas），並斷言第 6 行 inplace=True 反例使 df 變為 None
+book/L22/v0.3/ch04.md	165		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	real:python	PASS	教材刻意設計之可變預設引數反例，斷言兩次呼叫共用同一 list
+book/L22/v0.3/ch04.md	177		正常教學／試題範例	normal	real:python	PASS	真實套件直接執行通過
+book/L22/v0.3/ch04.md	276		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	real:pandas+numpy	PASS	SIM-L22201-002 刻意設計之漏設 subset 去重反例
+book/L22/v0.3/ch05.md	337	FileNotFoundError: [Errno 2] No such file or directory: 'log.csv'	測試環境缺漏	normal	real:pandas+numpy	PASS	於暫存目錄建立範例 log.csv（真實 pandas），驗證 category 型別且 ts 非 datetime
+book/L22/v0.3/ch06.md	223	AttributeError: 'DataFrame' object has no attribute 'status'	測試環境缺漏	normal	compat:pyspark(pandas-backed)	PASS	改以 PySpark 惰性引擎提供 df，驗證 filter/groupBy 不觸發運算、write 才執行
+book/L22/v0.3/ch06.md	232	AttributeError: 'DataFrame' object has no attribute 'groupBy'	測試環境缺漏	normal	compat:pyspark(pandas-backed)	PASS	改以 PySpark 引擎驗證 df.count() 回傳 int、groupBy().count() 為惰性 DataFrame
+book/L22/v0.3/ch06.md	240	AttributeError: 'DataFrame' object has no attribute 'collect'	測試環境缺漏（兼含教材刻意設計之反例／對照）	contrast	compat:pyspark(pandas-backed)	PASS	改以 PySpark 引擎執行；首行 df.collect() 為大表 OOM 風險反例，小表正常回傳 list
+book/L22/v0.3/ch06.md	263	KeyError: 'user_id'	測試環境缺漏	normal	real:pandas+numpy	PASS	補齊 orders.user_id、users 與 DataFrame 型態之 scores（真實 pandas）
+book/L22/v0.3/ch06.md	283	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	以真實或嚴格相容之 sklearn 驗證標準化與羅吉斯迴歸流程
+book/L22/v0.3/ch06.md	297	ModuleNotFoundError: No module named 'statsmodels'	測試環境缺漏	normal	compat:statsmodels	PASS	以真實或嚴格相容之 statsmodels OLS 驗證截距與迴歸報表
+book/L22/v0.3/ch06.md	391	AttributeError: 'DataFrame' object has no attribute 'status'	測試環境缺漏	normal	compat:pyspark(pandas-backed)	PASS	SIM-L22203-001 改以 PySpark 惰性引擎驗證
+book/L22/v0.3/ch06.md	468	AttributeError: 'DataFrame' object has no attribute 'collect'	測試環境缺漏（兼含教材刻意設計之反例／對照）	anti_pattern	compat:pyspark(pandas-backed)	PASS	SIM-L22203-005 刻意設計之 5 億列 collect() 崩潰反例；小表 PySpark 引擎驗證語法與回傳
+book/L22/v0.3/ch06.md	526	ModuleNotFoundError: No module named 'pyspark'	測試環境缺漏	normal	compat:pyspark(pandas-backed)	PASS	SET-L22203-A 以 PySpark 引擎與暫存 /data/api_logs 驗證聚合管線
+book/L22/v0.3/ch07.md	124		正常教學／試題範例	normal	compat:sklearn	PASS	嚴格 API 相容層執行通過
+book/L22/v0.3/ch07.md	133	AttributeError: 'DummyModel' object has no attribute 'n_components_'	測試環境缺漏	normal	compat:sklearn	PASS	改以真實 SVD-PCA 實作驗證 n_components_ 與解釋變異比例
+book/L22/v0.3/ch07.md	216		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:sklearn	PASS	SIM-L22301-002 刻意設計之對測試集重新 fit_transform 洩漏反例
+book/L22/v0.3/ch07.md	241	AttributeError: 'DummyModel' object has no attribute 'n_components_'	測試環境缺漏	normal	compat:sklearn	PASS	SIM-L22301-003 以 SVD-PCA 驗證 n_components_
+book/L22/v0.3/ch07.md	300	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	SET-L22301-A 依題幹提供 1000×10 之 X 並以嚴格 sklearn 驗證
+book/L22/v0.3/ch08.md	343	AttributeError: 'DummyModel' object has no attribute 'inertia_'	測試環境缺漏	normal	compat:sklearn	PASS	改以真實數值 KMeans/DBSCAN 實作驗證 inertia_ 與 -1 雜訊標籤
+book/L22/v0.3/ch08.md	354		教材刻意設計之邏輯／風險反例（可執行）	contrast	compat:imblearn+sklearn	PASS	對照切分前與切分後 SMOTE 重採樣
+book/L22/v0.3/ch08.md	489		正常教學／試題範例	normal	compat:sklearn	PASS	嚴格 API 相容層執行通過
+book/L22/v0.3/ch08.md	534	AttributeError: 'DummyModel' object has no attribute 'score'	測試環境缺漏（兼含教材刻意設計之反例／對照）	anti_pattern	compat:imblearn+sklearn	PASS	SIM-L22302-005 刻意設計之切分前 SMOTE 洩漏反例；補齊分類器 score() 驗證
+book/L22/v0.3/ch08.md	595	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	SET-L22302-A 以嚴格 sklearn 驗證不平衡分類與混淆矩陣
+book/L22/v0.3/ch09.md	88		教材刻意設計之邏輯／風險反例（可執行）	contrast	real:matplotlib	PASS	真實 Matplotlib(Agg) 執行長條圖截斷軸對照
+book/L22/v0.3/ch09.md	104	"KeyError: ""The following id_vars or value_vars are not present in the DataFrame: ['q1', 'q2', 'q3', 'q4']"""	測試環境缺漏	normal	real:pandas+seaborn+matplotlib	PASS	補齊 sales 欄位 q1~q4 與 item，改以真實 pandas + seaborn + Matplotlib(Agg) 驗證
+book/L22/v0.3/ch09.md	197		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	real:matplotlib	PASS	SIM-L22303-002 刻意設計之截斷 Y 軸誤導圖表反例（真實 Matplotlib）
+book/L22/v0.3/ch10.md	79		正常教學／試題範例	normal	real:numpy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch11.md	111	KeyError: 'event_date'	測試環境缺漏（兼含教材刻意設計之反例／對照）	contrast	real:pandas+compat:sklearn	PASS	補齊 df.event_date（真實 pandas），對照時序隨機切分反例與日期切分
+book/L22/v0.3/ch11.md	182		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:sklearn	PASS	SIM-L22402-002 刻意設計之時序資料隨機切分反例
+book/L22/v0.3/ch13.md	112		正常教學／試題範例	normal	real:pandas+numpy	PASS	真實套件直接執行通過
+book/L22/v0.3/ch13.md	273		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	real:pandas+numpy	PASS	SIM-L22404-003 刻意設計之未處理準識別欄反例（輸出隔離於暫存目錄）
+book/L23/v0.3/ch01.md	101		正常教學／試題範例	normal	real:numpy	PASS	真實套件直接執行通過
+book/L23/v0.3/ch01.md	166		正常教學／試題範例	normal	real:pandas+numpy	PASS	真實套件直接執行通過
+book/L23/v0.3/ch01.md	290		正常教學／試題範例	normal	real:pandas+numpy	PASS	真實套件直接執行通過
+book/L23/v0.3/ch02.md	156		正常教學／試題範例	normal	real:numpy	PASS	真實套件直接執行通過
+book/L23/v0.3/ch03.md	122		正常教學／試題範例	normal	real:python	PASS	真實套件直接執行通過
+book/L23/v0.3/ch03.md	136	AttributeError: 'DummyModel' object has no attribute 'zero_grad'	測試環境缺漏	normal	real:torch	PASS	改以真實 PyTorch（nn.Linear/SGD/CrossEntropyLoss/clip_grad_norm_）驗證訓練迴圈
+book/L23/v0.3/ch03.md	155	AttributeError: 'DummyModel' object has no attribute 'zero_grad'	測試環境缺漏	normal	real:torch	PASS	改以真實 PyTorch（StepLR/8 批 train_loader）驗證梯度累積與排程更新
+book/L23/v0.3/ch03.md	304		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:tensorflow.keras	PASS	SIM-L23103-005 刻意設計之過大學習率設定反例（附註：Keras 2 舊參數名 lr，因屬鎖定基線題幹保留原文）
+book/L23/v0.3/ch05.md	212		正常教學／試題範例	normal	compat:sklearn	PASS	嚴格 API 相容層執行通過
+book/L23/v0.3/ch05.md	219		正常教學／試題範例	normal	compat:sklearn	PASS	嚴格 API 相容層執行通過
+book/L23/v0.3/ch05.md	294		教材刻意設計之執行期錯誤範例	expected_error	compat:sklearn	EXPECTED_ERROR_VERIFIED	SIM-L23202-002 刻意設計之執行期錯誤範例：二元 roc_auc_score 誤傳 2D predict_proba 必須拋出 ValueError（原寬鬆替身漏抓）
+book/L23/v0.3/ch06.md	274	ModuleNotFoundError: No module named 'torchvision'	測試環境缺漏	normal	real:torch+compat:torchvision(offline)	PASS	以真實 torch.nn 結構相容 AlexNet 離線驗證骨幹凍結與分類頭替換
+book/L23/v0.3/ch06.md	316		教材刻意設計之邏輯／風險反例（可執行）	contrast	compat:tensorflow.keras	PASS	對照多標籤誤用 softmax 與正確 sigmoid
+book/L23/v0.3/ch06.md	327	NameError: name 'MaxPooling2D' is not defined	測試環境缺漏	normal	compat:tensorflow.keras	PASS	補齊嚴格 Keras MaxPooling2D 與 Conv2D 參數驗證
+book/L23/v0.3/ch06.md	514	ModuleNotFoundError: No module named 'tensorflow'	測試環境缺漏	normal	compat:tensorflow.keras	PASS	SET-L23203-A 以嚴格 Keras 相容層驗證卷積輸出形狀與參數量（160、0、27050）
+book/L23/v0.3/ch07.md	139	NameError: name 'make_pipeline' is not defined	測試環境缺漏（兼含教材刻意設計之反例／對照）	contrast	compat:sklearn	PASS	補齊 make_pipeline 與 LogisticRegression，對照切分前標準化反例與管線寫法
+book/L23/v0.3/ch07.md	150		教材刻意設計之邏輯／風險反例（可執行）	contrast	compat:sklearn	PASS	對照測試集 transform 與 fit_transform 洩漏
+book/L23/v0.3/ch07.md	164		正常教學／試題範例	normal	real:numpy	PASS	真實套件直接執行通過
+book/L23/v0.3/ch07.md	186	NameError: name 'tf' is not defined	測試環境缺漏	normal	compat:tensorflow.keras	PASS	補齊嚴格 tf.keras.utils.to_categorical 驗證獨熱編碼維度
+book/L23/v0.3/ch07.md	251		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:sklearn	PASS	SIM-L23301-001 刻意設計之對測試集重新 fit_transform 洩漏反例
+book/L23/v0.3/ch08.md	93		教材刻意設計之邏輯／風險反例（可執行）	contrast	compat:tensorflow.keras	PASS	對照三類分類誤設 Dense(1, softmax) 與正確 Dense(3, softmax)
+book/L23/v0.3/ch09.md	203		正常教學／試題範例	normal	compat:sklearn	PASS	嚴格 API 相容層執行通過
+book/L23/v0.3/ch09.md	212	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	以嚴格 sklearn.metrics.confusion_matrix 驗證二元解包順序
+book/L23/v0.3/ch09.md	223	NameError: name 'imblearn' is not defined	測試環境缺漏（兼含教材刻意設計之反例／對照）	contrast	compat:imblearn+sklearn	PASS	補齊 imblearn.pipeline、GroupKFold 與 patient_id，對照 CV 外重採樣反例與群組管線
+book/L23/v0.3/ch09.md	248		正常教學／試題範例	normal	real:matplotlib	PASS	以真實 Matplotlib(Agg) 驗證學習曲線繪製
+book/L23/v0.3/ch09.md	271	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	補齊分類器 clf 並以嚴格 StratifiedKFold/cross_val_score 驗證
+book/L23/v0.3/ch09.md	379		正常教學／試題範例	normal	compat:sklearn	PASS	嚴格 API 相容層執行通過
+book/L23/v0.3/ch09.md	403		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:imblearn+sklearn	PASS	SIM-L23303-003 刻意設計之 CV 外 SMOTE 與未分組洩漏反例
+book/L23/v0.3/ch09.md	483	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	SIM-L23303-007 以嚴格 confusion_matrix 驗證 tn/fp/fn/tp 解包
+book/L23/v0.3/ch09.md	529	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	SET-L23303-A 以嚴格 sklearn Pipeline + StratifiedKFold + SVC 驗證
+book/L23/v0.3/ch10.md	118	AttributeError: 'DummyModel' object has no attribute 'best_params_'	測試環境缺漏	normal	compat:sklearn	PASS	以真實網格搜尋驗證 best_params_、best_score_、best_estimator_.score
+book/L23/v0.3/ch10.md	129		正常教學／試題範例	normal	real:python	PASS	真實套件直接執行通過
+book/L23/v0.3/ch10.md	197		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:sklearn	PASS	SIM-L23304-001 刻意設計之誤將 best_score_ 當最終測試效能反例
+book/L23/v0.3/ch10.md	279		教材刻意設計之邏輯／風險反例（可執行）	anti_pattern	compat:sklearn	PASS	SIM-L23304-005 刻意設計之全資料 GridSearchCV 未留測試集反例
+book/L23/v0.3/ch10.md	321	ModuleNotFoundError: No module named 'sklearn'	測試環境缺漏	normal	compat:sklearn	PASS	SET-L23304-A 以嚴格 GridSearchCV + RandomForestClassifier(roc_auc) 驗證
