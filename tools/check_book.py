@@ -379,13 +379,13 @@ def check_source_pages(text: str, vol: str | None = None) -> list[dict]:
                             "found": code.group(1) if code else "缺官方代碼",
                             "should_be": f"{vol}xxx 官方代碼",
                             "message": "章節識別卡官方代碼不符初級科目"})
-            elif "IPAS-SCOPE-11506" not in source.group(1) or f"IPAS-GUIDE-{vol}" not in source.group(1):
+            elif "IPAS-SCOPE-11512" not in source.group(1) or f"IPAS-GUIDE-{vol}" not in source.group(1):
                 out.append({"check": "對應來源", "severity": "error",
                             "volume_page": pdf_page_near(text, head.start()),
                             "line": line_of(text, head.start()),
                             "found": source.group(1).strip()[:90],
-                            "should_be": f"IPAS-SCOPE-11506、IPAS-GUIDE-{vol}（科目頁碼）",
-                            "message": f"初級章節卡缺少 115.06 官方考綱或 IPAS-GUIDE-{vol} 學習指引來源"})
+                            "should_be": f"IPAS-SCOPE-11512、IPAS-GUIDE-{vol}（科目頁碼）",
+                            "message": f"初級章節卡缺少 115.12 官方考綱或 IPAS-GUIDE-{vol} 學習指引來源"})
             continue
         if not code or code.group(1) not in page_map:
             out.append({"check": "對應來源", "severity": "error",
@@ -479,7 +479,7 @@ def report(findings: list[dict], vol: str, source: str = "v03") -> int:
     counts: dict[str, int] = {}
     for f in findings:
         counts[f["severity"]] = counts.get(f["severity"], 0) + 1
-    label = "v0.3 交付檔" if source == "v03" else "v0.2.0 原文基準"
+    label = "v0.5.0 交付檔" if source == "v03" else "v0.2.0 原文基準"
     print(f"\n=== {vol} 自動檢查（{label}）===")
     by_check: dict[str, list[dict]] = {}
     for f in findings:

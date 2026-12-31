@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compile a volume's Markdown sources into an editorial A4 textbook HTML & PDF.
 
-    python3 tools/build_pdf.py L11            # -> build/L11/L11_v0.4.pdf
-    python3 tools/build_pdf.py L21 --draft    # -> build/L21/L21_v0.4_校訂稿.pdf
+    python3 tools/build_pdf.py L11            # -> build/L11/L11_v0.5.0.pdf
+    python3 tools/build_pdf.py L21 --draft    # -> build/L21/L21_v0.5.0_校訂稿.pdf
     python3 tools/build_pdf.py L12 --html-only
     python3 tools/build_pdf.py --all
 
@@ -32,8 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from book_files import read_expanded, render_stats, volume_dir, volume_files  # noqa: E402
 
-BOOK_VERSION = "v0.4"
-REVIEW_DATE = "中華民國 115 年 11 月 29 日"
+BOOK_VERSION = "v0.5.0"
+REVIEW_DATE = "中華民國 115 年 12 月 31 日"
 
 VOLUME_META = {
     "L11": {
@@ -46,19 +46,19 @@ VOLUME_META = {
         "primary_deep": "#182D4F",
         "primary_tint": "#EDF2F8",
         "primary_border": "#C5D4E8",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜對齊初級學習指引與 114-4～115-4 五場公告試題",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.12 版｜對齊初級學習指引與 114-4～115-4 五場公告試題",
     },
     "L12": {
         "level": "初級",
         "track": "初級第 II 冊｜必考科目二",
-        "title": "生成式 AI 應用與規劃",
+        "title": "生成式／代理式 AI 應用與規劃",
         "full_title": "iPAS AI應用規劃師（初級）考綱教科書　初級第 II 冊（L12）",
-        "short_header": "初級第 II 冊（L12）生成式 AI 應用與規劃",
+        "short_header": "初級第 II 冊（L12）生成式／代理式 AI 應用與規劃",
         "primary": "#233F6B",
         "primary_deep": "#182D4F",
         "primary_tint": "#EDF2F8",
         "primary_border": "#C5D4E8",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜對齊初級學習指引與 114-4～115-4 五場公告試題",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.12 版｜對齊初級學習指引與 114-4～115-4 五場公告試題",
     },
     "L21": {
         "level": "中級",
@@ -70,8 +70,8 @@ VOLUME_META = {
         "primary_deep": "#0A4250",
         "primary_tint": "#EBF4F6",
         "primary_border": "#BDD8DE",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
-        "review_date": "中華民國 115 年 11 月 30 日",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.12 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
+        "review_date": "中華民國 115 年 12 月 31 日",
     },
     "L22": {
         "level": "中級",
@@ -83,8 +83,8 @@ VOLUME_META = {
         "primary_deep": "#0A4250",
         "primary_tint": "#EBF4F6",
         "primary_border": "#BDD8DE",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
-        "review_date": "中華民國 115 年 11 月 30 日",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.12 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
+        "review_date": "中華民國 115 年 12 月 31 日",
     },
     "L23": {
         "level": "中級",
@@ -96,8 +96,8 @@ VOLUME_META = {
         "primary_deep": "#0A4250",
         "primary_tint": "#EBF4F6",
         "primary_border": "#BDD8DE",
-        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.06 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
-        "review_date": "中華民國 115 年 11 月 30 日",
+        "exam_scope": "經濟部 iPAS《評鑑內容範圍參考》115.12 版｜含 114-2、115-1、115-2 索引與 115-4 新考點",
+        "review_date": "中華民國 115 年 12 月 31 日",
     },
 }
 
@@ -1402,7 +1402,7 @@ def build_toc_html(files: list[Path], stats: dict) -> str:
         parts.append('<div class="toc-group-label">前頁與備考指引</div>')
         parts.append('<ul class="toc-list">' + "".join(front_items) + '</ul>')
     if chap_items:
-        parts.append('<div class="toc-group-label">核心章節（對齊 115.06 官方考綱代碼）</div>')
+        parts.append('<div class="toc-group-label">核心章節（對齊 115.12 官方考綱代碼）</div>')
         parts.append('<ul class="toc-list">' + "".join(chap_items) + '</ul>')
     if apx_items:
         parts.append('<div class="toc-group-label">附錄與參考規範</div>')
@@ -1442,7 +1442,7 @@ def build_html(vol: str, stats: dict, files: list[Path], draft: bool = False) ->
       <div><div class="cover-stat-label">原創情境模擬題</div><div class="cover-stat-val">{stats.get("sim_total", "?")} 題</div></div>
     </div>
     <div class="cover-footnote">
-      本版查核日期：{meta.get("review_date", REVIEW_DATE)}｜對應考綱：經濟部 iPAS《評鑑內容範圍參考》115.06 版<br/>
+      本版查核日期：{meta.get("review_date", REVIEW_DATE)}｜對應考綱：經濟部 iPAS《評鑑內容範圍參考》115.12 版<br/>
       開源授權：教材內容 CC BY-NC-SA 4.0 · 編譯工具 MIT License｜本教材為社群自學開放教材，非經濟部官方出版品
     </div>
   </div>

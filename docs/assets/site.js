@@ -606,8 +606,9 @@
     const filtered = state.officialIndex.filter(r => {
       if (exam !== 'ALL' && r.exam !== exam) return false;
       if (vol !== 'ALL' && r.volume !== vol) return false;
+      if (q && /^l[12]\d{4}$/.test(q)) return r.code.toLowerCase() === q;
       if (q) {
-        const hay = `${r.id} ${r.exam} ${r.volume} ${r.summary} ${r.chapterTitle} ${r.section}`.toLowerCase();
+        const hay = `${r.id} ${r.exam} ${r.volume} ${r.code} 舊${r.oldCode} ${r.summary} ${r.chapterTitle} ${r.section}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -621,7 +622,7 @@
         <td class="nowrap"><span class="vol-pill ${r.level === '初級' ? 'is-primary' : ''}">${r.volume}</span></td>
         <td class="nowrap"><span class="ans-pill">${escapeHtml(r.answer)}</span></td>
         <td class="nowrap">${escapeHtml(r.page)}</td>
-        <td>${escapeHtml(r.summary || r.chapterTitle)}</td>
+        <td>${escapeHtml(r.summary || r.chapterTitle)}<br><small>115.12 ${escapeHtml(r.code)} · 舊${escapeHtml(r.oldCode)}</small></td>
         <td class="nowrap"><button type="button" class="jump-btn" data-open-vol="${r.volume}" data-open-ch="${r.chapter}" data-open-anchor="${r.anchor}">${escapeHtml(r.section)}</button></td>
       </tr>
     `).join('');

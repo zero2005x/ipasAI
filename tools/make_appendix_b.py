@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate 附錄 B（勘誤、來源、版本資訊）for a volume.
+"""Generate an intermediate appendix draft under build/<VOL>/drafts.
 
     python3 tools/make_appendix_b.py L22
 
@@ -126,8 +126,8 @@ def build(vol: str) -> str:
     L.append("")
     L.append("| 來源編號 | 名稱 | 性質 | 狀態 |")
     L.append("|---|---|---|---|")
-    L.append(f"| IPAS‑SCOPE‑11506 | AI應用規劃師能力鑑定評鑑內容範圍參考（115.06 版，115.06.02） | 官方評鑑範圍 | 已取得 |")
-    L.append("| IPAS-SYLLABUS-11504 | 115 年度能力鑑定簡章（115.04 版） | 官方簡章 | 規則層級已確認 |")
+    L.append(f"| IPAS‑SCOPE‑11512 | AI應用規劃師能力鑑定評鑑內容範圍參考（115.12 版，115.12.28） | 官方評鑑範圍 | 已取得 |")
+    L.append("| IPAS-SYLLABUS-116 | 116 年度能力鑑定簡章 | 官方簡章 | 規則層級已確認 |")
     L.append(f"| IPAS-GUIDE-{vol} | 中級學習指引 科目{ {'L21':'一','L22':'二','L23':'三'}.get(vol,'?') } | 官方學習指引 | 已取得（見下表頁碼） |")
     L.append("| IPAS-ERRATA-MID | 中級學習指引內容勘誤表（115.04.10） | 官方勘誤 | 19 條全數併入（見 B.1） |")
     L.append("| IPAS-PYQ-NOTICE | 中級程式題型比重說明（115.03.31） | 官方公告 | 原句已引用 |")
@@ -158,10 +158,10 @@ def build(vol: str) -> str:
     L.append("")
     L.append("| 項目 | 內容 |")
     L.append("|---|---|")
-    L.append("| 本冊版本 | v0.3 |")
-    L.append("| 資料截止日 | 中華民國 115 年 10 月 1 日 |")
-    L.append("| 內容凍結 | 115.11.01 |")
-    L.append("| 對應評鑑內容範圍參考 | **115.06 版**（115.06.02） |")
+    L.append("| 本冊版本 | v0.5.0 |")
+    L.append("| 資料截止日 | 中華民國 115 年 12 月 31 日 |")
+    L.append("| 本版校訂日 | 115.12.31 |")
+    L.append("| 對應評鑑內容範圍參考 | **115.12 版**（115.12.28） |")
     L.append(f"| 涵蓋代碼 | {code_range}（{len(codes)} 個代碼、{len(codes)} 章） |")
     L.append(f"| 模擬題 | {n_sim} 題（程式題 {n_prog} 題） |")
     L.append("")
@@ -177,16 +177,13 @@ def build(vol: str) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("volume")
+    ap.add_argument("volume", choices=["L21", "L22", "L23"])
     args = ap.parse_args()
     vol = args.volume
-    out = ROOT / "book" / vol / "v0.3" / "apxB.md"
-    old = ROOT / "book" / vol / "v0.3" / "apxD.md"
+    out = ROOT / "build" / vol / "drafts" / "apxB.md"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(build(vol), encoding="utf-8")
-    print(f"{vol}: wrote {out.name} ({len(out.read_text(encoding='utf-8').splitlines())} lines)")
-    if old.exists():
-        old.unlink()
-        print(f"{vol}: removed old {old.name}")
+    print(f"Draft: {out}")
     return 0
 
 
