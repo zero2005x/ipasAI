@@ -199,7 +199,7 @@ def enhance_web_html(html_str: str) -> tuple[str, list[dict]]:
 
 def section_code(section: str, fallback: str) -> str:
     """L12 sections split across the new workflow, tool and operation topics."""
-    if section.startswith("2.") and section != "2.1.0":
+    if section.startswith(("2.1.", "2.2.")) and section not in ("2.1.0", "2.2.5"):
         return "L12101"
     return {"4.1.3": "L12101", "4.1.6": "L12101", "4.1.7": "L12301",
             "4.1.10": "L12102"}.get(section, fallback)
@@ -246,11 +246,6 @@ def build_data() -> dict:
             # Parse quiz items & official index before HTML transformation
             ch_sims = parse_sim_bank(vol, doc_id, title, raw_md) if kind == "chapter" else []
             ch_officials = parse_official_index(vol, doc_id, title, raw_md) if kind == "chapter" else []
-            if kind == "chapter":
-                entry = scope[vol, doc_id]
-                for row in ch_officials:
-                    row["oldCode"] = entry["old"]
-                    row["code"] = section_code(row["section"], code) if vol == "L12" else code
             quiz_bank.extend(ch_sims)
             vol_officials.extend(ch_officials)
 
@@ -317,6 +312,11 @@ def build_data() -> dict:
                 if target_ch != row["chapter"]:
                     row["chapter"] = target_ch
                     row["chapterTitle"] = target_title
+            # Resolve cross-chapter links before assigning the teaching code.
+            entry = scope[vol, row["chapter"]]
+            row["oldCode"] = entry["old"]
+            row["code"] = (section_code(row["section"], entry["code"])
+                           if vol == "L12" else entry["code"])
         official_index.extend(vol_officials)
 
         (DATA_DIR / f"vol_{vol}.json").write_text(
@@ -2534,7 +2534,7 @@ SITE_JS = r"""(() => {
         <td class="nowrap"><span class="vol-pill ${r.level === '初級' ? 'is-primary' : ''}">${r.volume}</span></td>
         <td class="nowrap"><span class="ans-pill">${escapeHtml(r.answer)}</span></td>
         <td class="nowrap">${escapeHtml(r.page)}</td>
-        <td>${escapeHtml(r.summary || r.chapterTitle)}<br><small>115.12 ${escapeHtml(r.code)} · 舊 ${escapeHtml(r.oldCode)}</small></td>
+        <td>${escapeHtml(r.summary || r.chapterTitle)}<br><small>115.12 ${escapeHtml(r.code)} · 舊${escapeHtml(r.oldCode)}</small></td>
         <td class="nowrap"><button type="button" class="jump-btn" data-open-vol="${r.volume}" data-open-ch="${r.chapter}" data-open-anchor="${r.anchor}">${escapeHtml(r.section)}</button></td>
       </tr>
     `).join('');

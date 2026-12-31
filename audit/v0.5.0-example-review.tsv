@@ -1,0 +1,36 @@
+file	line	exception
+book/L22/v0.3/ch03.md	151	NameError: name 'a' is not defined
+book/L22/v0.3/ch03.md	283	NameError: name 'group_a' is not defined
+book/L22/v0.3/ch04.md	147	KeyError: ['a']
+book/L22/v0.3/ch05.md	337	FileNotFoundError: [Errno 2] No such file or directory: 'log.csv'
+book/L22/v0.3/ch06.md	223	AttributeError: 'DataFrame' object has no attribute 'status'
+book/L22/v0.3/ch06.md	232	AttributeError: 'DataFrame' object has no attribute 'groupBy'
+book/L22/v0.3/ch06.md	240	AttributeError: 'DataFrame' object has no attribute 'collect'
+book/L22/v0.3/ch06.md	263	KeyError: 'user_id'
+book/L22/v0.3/ch06.md	283	ModuleNotFoundError: No module named 'sklearn'
+book/L22/v0.3/ch06.md	297	ModuleNotFoundError: No module named 'statsmodels'
+book/L22/v0.3/ch06.md	391	AttributeError: 'DataFrame' object has no attribute 'status'
+book/L22/v0.3/ch06.md	468	AttributeError: 'DataFrame' object has no attribute 'collect'
+book/L22/v0.3/ch06.md	526	ModuleNotFoundError: No module named 'pyspark'
+book/L22/v0.3/ch07.md	133	AttributeError: 'DummyModel' object has no attribute 'n_components_'
+book/L22/v0.3/ch07.md	241	AttributeError: 'DummyModel' object has no attribute 'n_components_'
+book/L22/v0.3/ch07.md	300	ModuleNotFoundError: No module named 'sklearn'
+book/L22/v0.3/ch08.md	343	AttributeError: 'DummyModel' object has no attribute 'inertia_'
+book/L22/v0.3/ch08.md	534	AttributeError: 'DummyModel' object has no attribute 'score'
+book/L22/v0.3/ch08.md	595	ModuleNotFoundError: No module named 'sklearn'
+book/L22/v0.3/ch09.md	104	KeyError: "The following id_vars or value_vars are not present in the DataFrame: ['q1', 'q2', 'q3', 'q4']"
+book/L22/v0.3/ch11.md	111	KeyError: 'event_date'
+book/L23/v0.3/ch03.md	136	AttributeError: 'DummyModel' object has no attribute 'zero_grad'
+book/L23/v0.3/ch03.md	155	AttributeError: 'DummyModel' object has no attribute 'zero_grad'
+book/L23/v0.3/ch06.md	274	ModuleNotFoundError: No module named 'torchvision'
+book/L23/v0.3/ch06.md	327	NameError: name 'MaxPooling2D' is not defined
+book/L23/v0.3/ch06.md	514	ModuleNotFoundError: No module named 'tensorflow'
+book/L23/v0.3/ch07.md	139	NameError: name 'make_pipeline' is not defined
+book/L23/v0.3/ch07.md	186	NameError: name 'tf' is not defined
+book/L23/v0.3/ch09.md	212	ModuleNotFoundError: No module named 'sklearn'
+book/L23/v0.3/ch09.md	223	NameError: name 'imblearn' is not defined
+book/L23/v0.3/ch09.md	271	ModuleNotFoundError: No module named 'sklearn'
+book/L23/v0.3/ch09.md	483	ModuleNotFoundError: No module named 'sklearn'
+book/L23/v0.3/ch09.md	529	ModuleNotFoundError: No module named 'sklearn'
+book/L23/v0.3/ch10.md	118	AttributeError: 'DummyModel' object has no attribute 'best_params_'
+book/L23/v0.3/ch10.md	321	ModuleNotFoundError: No module named 'sklearn'

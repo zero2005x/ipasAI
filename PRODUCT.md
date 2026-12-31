@@ -15,7 +15,7 @@ web
 
 ## Product Purpose
 
-提供一套結構嚴謹、對齊最新官方考綱（經濟部 115.06 版）與最新命題趨勢（含 115 年第 4 次初級考題與 114-2～115-2 中級考題）的繁體中文開源備考教科書與模擬測驗系統。成功指標為：讀者能依考綱章節建立完整觀念、透過去著作權風險的雙向索引定位官方考題盲點、透過原創情境模擬題檢驗實戰判斷力，並在印刷 PDF 與多裝置網頁上皆享有長時間無負擔的閱讀體驗。
+提供一套結構嚴謹、對齊最新官方考綱（經濟部 115.12 版）與最新命題趨勢（含 115 年第 4 次初級考題與 114-2～115-2 中級考題）的繁體中文開源備考教科書與模擬測驗系統。成功指標為：讀者能依考綱章節建立完整觀念、透過去著作權風險的雙向索引定位官方考題盲點、透過原創情境模擬題檢驗實戰判斷力，並在印刷 PDF 與多裝置網頁上皆享有長時間無負擔的閱讀體驗。
 
 ## Positioning
 
@@ -24,7 +24,7 @@ web
 ## Operating Context
 
 - **Source of truth:** `book/<VOL>/v0.3/*.md`（涵蓋初級 L11／L12 與中級 L21／L22／L23 五冊）與 `shared/book/` 跨冊共用前頁、模組與附錄。
-- **Build & QA pipeline:** Python 工具鏈（`tools/recount_stats.py`、`tools/check_book.py --strict`、`tools/test_code_blocks.py`、`tools/build_pdf.py`、`tools/build_site.py`、`tools/check_render_integrity.py`、`tools/scan_page_tails.py`），搭配 Chrome Headless 輸出 A4 PDF，並輸出純靜態站點供 GitHub Pages 部署。
+- **Build & QA pipeline:** Python 工具鏈（`tools/recount_stats.py`、`tools/check_book.py <VOL> --strict、tools/check_v05.py --pdf`、`tools/test_code_blocks.py`、`tools/build_pdf.py`、`tools/build_site.py`、`tools/check_render_integrity.py`、`tools/scan_page_tails.py`），搭配 Chrome Headless 輸出 A4 PDF，並輸出純靜態站點供 GitHub Pages 部署。
 - **Editorial ritual:** 嚴格遵守 `prompts/00_shared_spec.md` 之勘誤用語對照、去絕對化敘述、版本敏感查核日標記與自動統計注入（`{{stats.*}}`）。
 
 ## Capabilities and Constraints
@@ -45,8 +45,8 @@ web
 
 ## Evidence on Hand
 
-- 既有中級三冊完整書稿與校驗基礎：`book/L21/v0.3/`、`book/L22/v0.3/`、`book/L23/v0.3/`（34 章、219 題原創模擬題、450 題 114-2～115-2 官方試題索引）。
-- 官方考綱基準：`sources_extracted/scope_11506.txt`（115.06 版初級 L11／L12 與中級 L21–L23 評鑑內容範圍）。
+- 既有中級三冊完整書稿與校驗基礎：`book/L21/v0.3/`、`book/L22/v0.3/`、`book/L23/v0.3/`（34 章、243 題原創模擬題、450 題 114-2～115-2 官方試題索引）。
+- 官方考綱基準：`shared/scope_11512.tsv`（115.12 版初級 L11／L12 與中級 L21–L23 評鑑內容範圍）。
 - 官方勘誤與語言規則：`shared/errata_1150410.json`、`shared/language_rules.json`、`audit/strict_allowlist.tsv`。
 - 115 年第 4 次初級能力鑑定公告試題（考試日期 115.11.07，第一科 50 題＋第二科 50 題之官方答案、原卷頁次與考點對位事實）。
 - **Absences not to fabricate:** 不虛構考生通過率、不捏造未經查證之官方修法日期或學員見證評論。

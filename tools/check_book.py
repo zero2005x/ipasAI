@@ -479,7 +479,7 @@ def report(findings: list[dict], vol: str, source: str = "v03") -> int:
     counts: dict[str, int] = {}
     for f in findings:
         counts[f["severity"]] = counts.get(f["severity"], 0) + 1
-    label = "v0.3 交付檔" if source == "v03" else "v0.2.0 原文基準"
+    label = "v0.5.0 交付檔" if source == "v03" else "v0.2.0 原文基準"
     print(f"\n=== {vol} 自動檢查（{label}）===")
     by_check: dict[str, list[dict]] = {}
     for f in findings:

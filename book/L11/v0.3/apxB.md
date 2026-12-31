@@ -70,7 +70,7 @@
 
 - **官方免費下載與課程入口**：[iPAS AI 應用規劃師學習資源頁](https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources)、經濟部產發署《[製造業 AI 升級引擎](https://eii.nat.gov.tw/aimfg/ai_learning)》、經濟部《[中小企業網路大學校 AI 專區](https://www.smelearning.org.tw/classes_zone.php?zid=45)》。
 
-**版本敏感**：法規與最新生成式 AI 推論技術演進迅速，本版查核日中華民國 115 年 11 月 29 日，應試前請以官方最新公告為準。
+**版本敏感**：法規與最新生成式 AI 推論技術演進迅速，原節查核日中華民國 115 年 11 月 29 日，應試前請以官方最新公告為準。
 
 ### B.5 版本資訊
 

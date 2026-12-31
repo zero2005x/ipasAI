@@ -4,6 +4,8 @@
 import ast
 import glob
 import io
+import os
+import tempfile
 import sys
 import textwrap
 import unittest.mock as mock
@@ -137,6 +139,17 @@ def make_env():
 
 def main():
     blocks = get_code_blocks()
+    # Snippets include file output. Keep examples away from the reader's files.
+    original = os.getcwd()
+    with tempfile.TemporaryDirectory(prefix="ipas-examples-") as work:
+        try:
+            os.chdir(work)
+            return run_examples(blocks)
+        finally:
+            os.chdir(original)
+
+
+def run_examples(blocks):
     print(f"Testing {len(blocks)} code blocks across the books...")
     
     syntax_errs = []
@@ -173,5 +186,7 @@ def main():
         for f, no, err_type, err_msg, snippet in runtime_errs:
             print(f"[{f}:{no}] {err_type}: {err_msg} | snippet: {snippet.strip().replace(chr(10), ' ')}")
 
+    return 1 if syntax_errs else 0
+
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
