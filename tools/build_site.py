@@ -197,8 +197,19 @@ def enhance_web_html(html_str: str) -> tuple[str, list[dict]]:
     return out, toc
 
 
+def section_code(section: str, fallback: str) -> str:
+    """L12 sections split across the new workflow, tool and operation topics."""
+    if section.startswith("2.") and section != "2.1.0":
+        return "L12101"
+    return {"4.1.3": "L12101", "4.1.6": "L12101", "4.1.7": "L12301",
+            "4.1.10": "L12102"}.get(section, fallback)
+
+
 def build_data() -> dict:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
+    import csv
+    with (ROOT / "shared/scope_11512.tsv").open(encoding="utf-8") as src:
+        scope = {(r["volume"], r["chapter"]): r for r in csv.DictReader(src, delimiter="\t")}
     volumes_meta = []
     quiz_bank: list[dict] = []
     official_index: list[dict] = []
@@ -235,6 +246,11 @@ def build_data() -> dict:
             # Parse quiz items & official index before HTML transformation
             ch_sims = parse_sim_bank(vol, doc_id, title, raw_md) if kind == "chapter" else []
             ch_officials = parse_official_index(vol, doc_id, title, raw_md) if kind == "chapter" else []
+            if kind == "chapter":
+                entry = scope[vol, doc_id]
+                for row in ch_officials:
+                    row["oldCode"] = entry["old"]
+                    row["code"] = section_code(row["section"], code) if vol == "L12" else code
             quiz_bank.extend(ch_sims)
             vol_officials.extend(ch_officials)
 
@@ -288,7 +304,7 @@ def build_data() -> dict:
                         "v": vol,
                         "c": doc_id,
                         "k": "section",
-                        "code": code,
+                        "code": section_code(t_item["text"].split()[0], code) if vol == "L12" else code,
                         "t": f"{title} › {t_item['text']}",
                         "a": t_item["id"],
                         "s": t_item["text"],
@@ -365,7 +381,7 @@ SITE_HTML = r"""<!DOCTYPE html>
         </span>
         <span class="brand-text">
           <span class="brand-name">iPAS AI 應用規劃師教科書</span>
-          <span class="brand-ver" id="header-ver">v0.4 · 初級＋中級</span>
+          <span class="brand-ver" id="header-ver">v0.5.0 · 初級＋中級</span>
         </span>
       </a>
     </div>
@@ -417,7 +433,7 @@ SITE_HTML = r"""<!DOCTYPE html>
           <div class="hero-panel">
             <div class="hero-copy">
               <h1 class="hero-title">iPAS AI 應用規劃師考綱教科書</h1>
-              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.06 版評鑑範圍、初／中級官方學習指引暨勘誤表，並整合 <strong>114-4 至 115-4 全系列官方試題對位</strong>。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
+              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.12 版評鑑範圍、初／中級官方學習指引暨勘誤表，並整合 <strong>114-4 至 115-4 全系列官方試題對位</strong>。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-start-l11">開始閱讀初級 L11</button>
                 <button type="button" class="btn btn-secondary" id="btn-start-quiz">進入互動模擬測驗</button>
@@ -481,7 +497,7 @@ SITE_HTML = r"""<!DOCTYPE html>
               <span aria-hidden="true">·</span>
               <a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">iPAS 官方學習資源</a>
               <span aria-hidden="true">·</span>
-              <span id="footer-date">查核日：中華民國 115 年 11 月 29 日</span>
+              <span id="footer-date">查核日：中華民國 115 年 12 月 31 日</span>
             </p>
           </footer>
         </div>
@@ -560,7 +576,7 @@ SITE_HTML = r"""<!DOCTYPE html>
               </button>
               <button type="button" class="preset-card" data-preset-vol="L12" data-preset-mode="practice" data-preset-count="10">
                 <span class="vol-pill is-primary">L12 初級</span>
-                <strong>生成式 AI 應用與規劃 10 題速測</strong>
+                <strong>生成式／代理式 AI 應用與規劃 10 題速測</strong>
                 <span>涵蓋 MCP、SKILL.md、TCO 與防護機制實務</span>
               </button>
               <button type="button" class="preset-card" data-preset-vol="L21" data-preset-mode="practice" data-preset-count="25">
@@ -585,7 +601,7 @@ SITE_HTML = r"""<!DOCTYPE html>
         <div class="operate-container">
           <div class="operate-header">
             <h1>官方公告試題雙向索引</h1>
-            <p>嚴守著作權規範，不轉載官方題幹與選項全文；完整收錄初級 <strong>114-4～115-4（500 題）</strong>與中級 <strong>114-2～115-2（450 題）</strong>共 950 題，可依場次、科目或關鍵字反查官方答案、原卷頁次，並一鍵跳至教科書對應章節精讀。</p>
+            <p>嚴守著作權規範，不轉載官方題幹與選項全文；完整收錄初級 <strong>114-4～115-4（500 題）</strong>與中級 <strong>114-2～115-2（450 題）</strong>共 950 題，可依場次、科目、新碼或「舊L12303」等關鍵字反查官方答案、原卷頁次，並一鍵跳至教科書對應章節精讀。</p>
           </div>
           <div class="filter-bar">
             <label class="field field-grow">
@@ -609,7 +625,7 @@ SITE_HTML = r"""<!DOCTYPE html>
               <select id="off-vol">
                 <option value="ALL">全部冊別</option>
                 <option value="L11">L11 人工智慧基礎概論</option>
-                <option value="L12">L12 生成式 AI 應用與規劃</option>
+                <option value="L12">L12 生成式／代理式 AI 應用與規劃</option>
                 <option value="L21">L21 人工智慧技術應用與規劃</option>
                 <option value="L22">L22 大數據處理分析與應用</option>
                 <option value="L23">L23 機器學習技術與應用</option>
@@ -2502,8 +2518,9 @@ SITE_JS = r"""(() => {
     const filtered = state.officialIndex.filter(r => {
       if (exam !== 'ALL' && r.exam !== exam) return false;
       if (vol !== 'ALL' && r.volume !== vol) return false;
+      if (q && /^l[12]\d{4}$/.test(q)) return r.code.toLowerCase() === q;
       if (q) {
-        const hay = `${r.id} ${r.exam} ${r.volume} ${r.summary} ${r.chapterTitle} ${r.section}`.toLowerCase();
+        const hay = `${r.id} ${r.exam} ${r.volume} ${r.code} 舊${r.oldCode} ${r.summary} ${r.chapterTitle} ${r.section}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2517,7 +2534,7 @@ SITE_JS = r"""(() => {
         <td class="nowrap"><span class="vol-pill ${r.level === '初級' ? 'is-primary' : ''}">${r.volume}</span></td>
         <td class="nowrap"><span class="ans-pill">${escapeHtml(r.answer)}</span></td>
         <td class="nowrap">${escapeHtml(r.page)}</td>
-        <td>${escapeHtml(r.summary || r.chapterTitle)}</td>
+        <td>${escapeHtml(r.summary || r.chapterTitle)}<br><small>115.12 ${escapeHtml(r.code)} · 舊 ${escapeHtml(r.oldCode)}</small></td>
         <td class="nowrap"><button type="button" class="jump-btn" data-open-vol="${r.volume}" data-open-ch="${r.chapter}" data-open-anchor="${r.anchor}">${escapeHtml(r.section)}</button></td>
       </tr>
     `).join('');

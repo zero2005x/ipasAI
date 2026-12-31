@@ -50,8 +50,10 @@ def recount(vol: str) -> dict:
                     if nxt.startswith(k):
                         cnt[k] += 1
         tiers[f.stem] = f"核心必考 {cnt['核心必考']}／官方補充 {cnt['官方補充']}／產業延伸 {cnt['產業延伸']} 節"
+        # Question IDs remain stable across syllabus versions.
+        targets = dict(re.findall(r"^模擬題 (SIM-L\d{5}-\d{3}).*?對應\s*(L\d{5})", t, re.M))
         for i in ids:
-            c = i.split("-")[1]
+            c = targets[i]
             by_code[c] = by_code.get(c, 0) + 1
     total_off = sum(off.values()) or 1
     pct = {k: round(100 * v / total_off) for k, v in off.items()}

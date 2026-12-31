@@ -163,9 +163,8 @@ def check_character_multiset(vol: str, html_text: str) -> tuple[bool, list[str]]
 def verify_volume(vol: str, draft: bool = False) -> bool:
     print(f"=== Verifying {vol} ===")
     outdir = ROOT / "build" / vol
-    candidates = [f"{vol}_v0.4_校訂稿", f"{vol}_v0.4", f"{vol}_v0.3_校訂稿", f"{vol}_v0.3"]
-    if draft:
-        candidates = [f"{vol}_v0.4_校訂稿", f"{vol}_v0.3_校訂稿"]
+    from build_pdf import BOOK_VERSION
+    candidates = [f"{vol}_{BOOK_VERSION}" + ("_校訂稿" if draft else "")]
     html_path = None
     pdf_path = None
     for stem in candidates:

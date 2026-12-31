@@ -379,13 +379,13 @@ def check_source_pages(text: str, vol: str | None = None) -> list[dict]:
                             "found": code.group(1) if code else "缺官方代碼",
                             "should_be": f"{vol}xxx 官方代碼",
                             "message": "章節識別卡官方代碼不符初級科目"})
-            elif "IPAS-SCOPE-11506" not in source.group(1) or f"IPAS-GUIDE-{vol}" not in source.group(1):
+            elif "IPAS-SCOPE-11512" not in source.group(1) or f"IPAS-GUIDE-{vol}" not in source.group(1):
                 out.append({"check": "對應來源", "severity": "error",
                             "volume_page": pdf_page_near(text, head.start()),
                             "line": line_of(text, head.start()),
                             "found": source.group(1).strip()[:90],
-                            "should_be": f"IPAS-SCOPE-11506、IPAS-GUIDE-{vol}（科目頁碼）",
-                            "message": f"初級章節卡缺少 115.06 官方考綱或 IPAS-GUIDE-{vol} 學習指引來源"})
+                            "should_be": f"IPAS-SCOPE-11512、IPAS-GUIDE-{vol}（科目頁碼）",
+                            "message": f"初級章節卡缺少 115.12 官方考綱或 IPAS-GUIDE-{vol} 學習指引來源"})
             continue
         if not code or code.group(1) not in page_map:
             out.append({"check": "對應來源", "severity": "error",
