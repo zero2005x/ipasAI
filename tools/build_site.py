@@ -355,12 +355,34 @@ def build_data() -> dict:
     return manifest
 
 
+def release_downloads() -> str:
+    # Pin downloads to published assets even when the working book version changes.
+    tag = "v0.5.0"
+    releases = "https://github.com/zero2005x/ipasAI/releases"
+    base = f"{releases}/download/{tag}"
+    links = []
+    for vol in ALL_VOLUMES:
+        label = html.escape(f"下載 {vol} {VOLUME_META[vol]['title']} PDF")
+        links.append(f'<a href="{base}/{vol}_{tag}.pdf" title="{label}" aria-label="{label}">{vol}</a>')
+    return f"""<nav class="downloads" aria-label="教材下載">
+            <div class="release-info">
+              <a href="{releases}/tag/{tag}">{tag} 正式版</a>
+              <span>2026-12-31 發布 · 981 頁</span>
+            </div>
+            <a class="btn btn-primary" href="{base}/ipasAI-{tag}-PDF.zip">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+              下載五冊 ZIP（42.2 MB）
+            </a>
+            <div class="pdf-links"><span>單冊 PDF</span>{' '.join(links)}</div>
+          </nav>"""
+
+
 SITE_HTML = r"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="經濟部 iPAS AI 應用規劃師（初級 L11/L12 ＋ 中級 L21/L22/L23）開源備考教科書、115 年第 4 次最新考題雙向索引與互動模擬測驗。" />
+  <meta name="description" content="iPAS AI 應用規劃師 116 年度備考版，對齊 115.12 版考綱。線上閱讀初級與中級教材、練習模擬題、查詢歷屆試題索引，或下載五冊 PDF 與完整 ZIP。" />
   <title>iPAS AI 應用規劃師考綱教科書｜初級＋中級線上閱讀與互動測驗</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -433,7 +455,7 @@ SITE_HTML = r"""<!DOCTYPE html>
           <div class="hero-panel">
             <div class="hero-copy">
               <h1 class="hero-title">iPAS AI 應用規劃師考綱教科書</h1>
-              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.12 版評鑑範圍、初／中級官方學習指引暨勘誤表，並整合 <strong>114-4 至 115-4 全系列官方試題對位</strong>。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
+              <p class="hero-lead"><strong>116 年度備考版</strong>依 115.12 版考綱編排，涵蓋初級兩冊與中級三冊。可按章閱讀、練習 30 題新增情境題，或用新舊考綱代碼查詢歷屆試題。</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-start-l11">開始閱讀初級 L11</button>
                 <button type="button" class="btn btn-secondary" id="btn-start-quiz">進入互動模擬測驗</button>
@@ -448,6 +470,8 @@ SITE_HTML = r"""<!DOCTYPE html>
             </dl>
           </div>
 
+          {{RELEASE_DOWNLOADS}}
+
           <section class="home-section" aria-labelledby="sec-primary-vols">
             <div class="section-head">
               <h2 id="sec-primary-vols">初級能力鑑定篇（完整對齊官方學習指引與 114-4～115-4 五場試題）</h2>
@@ -458,7 +482,7 @@ SITE_HTML = r"""<!DOCTYPE html>
 
           <section class="home-section" aria-labelledby="sec-inter-vols">
             <div class="section-head">
-              <h2 id="sec-inter-vols">中級能力鑑定篇（同步補齊 115-4 新興考點補丁）</h2>
+              <h2 id="sec-inter-vols">中級能力鑑定篇（L21 必考，L22、L23 擇一）</h2>
               <p>每科 90 分鐘／50 題單選（L22／L23 含程式判讀題組），共通必考科 L21 搭配數據分析路線（L22）或機器學習路線（L23），收錄 114-2／115-1／115-2 官方對位索引。</p>
             </div>
             <div class="volume-grid" id="grid-intermediate"></div>
@@ -493,7 +517,7 @@ SITE_HTML = r"""<!DOCTYPE html>
             <p class="footer-links">
               <a href="https://github.com/zero2005x/ipasai" target="_blank" rel="noopener">GitHub 原始碼</a>
               <span aria-hidden="true">·</span>
-              <a href="https://github.com/zero2005x/ipasai/releases" target="_blank" rel="noopener">下載 A4 印刷版 PDF</a>
+              <a href="https://github.com/zero2005x/ipasAI/releases" target="_blank" rel="noopener">歷次發行版本</a>
               <span aria-hidden="true">·</span>
               <a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">iPAS 官方學習資源</a>
               <span aria-hidden="true">·</span>
@@ -1178,6 +1202,34 @@ body {
 }
 .metric-item dt { font-size: 12px; color: var(--ink-muted); margin-bottom: 4px; }
 .metric-item dd { margin: 0; font-size: 22px; font-weight: 700; color: var(--accent-deep); }
+
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+.release-info { display: grid; gap: 2px; }
+.release-info a { color: var(--accent-deep); font-weight: 700; text-underline-offset: 3px; }
+.release-info span { font-size: 13px; }
+.pdf-links { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.pdf-links span { margin-right: 4px; }
+.pdf-links a {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 42px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+  color: var(--accent-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+.pdf-links a:hover { background: var(--accent-tint); border-color: var(--accent); }
 
 .home-section { margin-top: 40px; }
 .section-head { margin-bottom: 18px; }
@@ -1899,6 +1951,11 @@ body {
   .hero-panel { gap: 20px; padding: 20px 0 22px 0; }
   .hero-panel > * { min-width: 0; }
   .hero-title { font-size: 28px; }
+  .downloads { display: grid; }
+  .downloads .btn { width: 100%; }
+  .release-info { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+  .pdf-links { margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+  .pdf-links span { grid-column: 1 / -1; }
   .prose-body .chapter-title, .prose-body .front-title { font-size: 23px; }
   .volume-grid { grid-template-columns: 1fr; }
   .reader-footer-nav { grid-template-columns: 1fr; }
@@ -2736,7 +2793,8 @@ def main() -> int:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     manifest = build_data()
-    (OUT_DIR / "index.html").write_text(SITE_HTML, encoding="utf-8")
+    page = SITE_HTML.replace("{{RELEASE_DOWNLOADS}}", release_downloads())
+    (OUT_DIR / "index.html").write_text(page, encoding="utf-8")
     (ASSETS_DIR / "site.css").write_text(SITE_CSS, encoding="utf-8")
     (ASSETS_DIR / "site.js").write_text(SITE_JS, encoding="utf-8")
     t = manifest["totals"]

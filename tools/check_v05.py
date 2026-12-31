@@ -29,6 +29,19 @@ def keyed(items):
     return result
 
 
+def check_release_links():
+    base = "https://github.com/zero2005x/ipasAI/releases"
+    files = [f"{v}_{BOOK_VERSION}.pdf" for v in VOLS] + [f"ipasAI-{BOOK_VERSION}-PDF.zip"]
+    links = {f"{base}/download/{BOOK_VERSION}/{name}" for name in files}
+    links.add(f"{base}/tag/{BOOK_VERSION}")
+    for rel in ("README.md", "audit/v0.5.0-handoff.md", "docs/index.html"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        pattern = r'href="([^"]+)"' if rel.endswith(".html") else r'\]\(([^)]+)\)'
+        missing = links - set(re.findall(pattern, text))
+        require(not missing, f"{rel} missing release links: {sorted(missing)}")
+    print("Release links: tag and six downloads in README, handoff and site")
+
+
 def verify(pdf=False, baseline=None):
     with (ROOT / "shared/scope_11512.tsv").open(encoding="utf-8") as fp:
         rows = list(csv.DictReader(fp, delimiter="\t"))
@@ -38,6 +51,7 @@ def verify(pdf=False, baseline=None):
     require(len(valid) == 49 and "L11203" not in valid and "L12303" not in valid, "New codes")
     manifest = read(DATA / "manifest.json")
     require(manifest["version"] == BOOK_VERSION == "v0.5.0", "Site version")
+    check_release_links()
     require(manifest["totals"] == dict(volumes=5, chapters=50, sims=330, officials=950), "Totals")
     official = keyed(read(DATA / "official_index.json"))
     bank = keyed(read(DATA / "quiz_bank.json"))

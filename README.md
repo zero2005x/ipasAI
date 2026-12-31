@@ -1,12 +1,16 @@
 # iPAS AI 應用規劃師（初級＋中級）考綱教科書
 
-![iPAS AI 應用規劃師考綱教科書](docs/banner.png)
+[![iPAS AI 初級與中級考綱教科書，116 年度備考版，五冊 v0.5.0](docs/banner.png)](https://github.com/zero2005x/ipasAI/releases/tag/v0.5.0)
 
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/Content-CC%20BY--NC--SA%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 [![License: MIT](https://img.shields.io/badge/Code-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-![Version](https://img.shields.io/badge/Version-v0.5.0-0F5C6E.svg)
+[![v0.5.0 正式版](https://img.shields.io/badge/Release-v0.5.0-0F5C6E.svg)](https://github.com/zero2005x/ipasAI/releases/tag/v0.5.0)
 
-**v0.5.0｜116 年度備考版**　五冊 50 章，對應 49 個評鑑內容代碼，共 981 頁。內含 330 題原創模擬題、950 筆官方公告試題索引及 179 筆學習指引練習題對位。
+**[線上閱讀與測驗](https://zero2005x.github.io/ipasAI/)　｜　[下載完整五冊 ZIP（42.2 MB）](https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/ipasAI-v0.5.0-PDF.zip)　｜　[GitHub Release](https://github.com/zero2005x/ipasAI/releases/tag/v0.5.0)**
+
+初級　[L11 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L11_v0.5.0.pdf) · [L12 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L12_v0.5.0.pdf)　｜　中級　[L21 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L21_v0.5.0.pdf) · [L22 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L22_v0.5.0.pdf) · [L23 PDF](https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L23_v0.5.0.pdf)
+
+**v0.5.0｜116 年度備考版** 於 2026-12-31 正式發布。五冊 50 章，對應 49 個評鑑內容代碼，共 981 頁。內含 330 題原創模擬題、950 筆官方公告試題索引及 179 筆學習指引練習題對位。
 
 本版以經濟部 iPAS [115.12 版評鑑內容範圍參考](https://ipd.nat.gov.tw/ipas/certification/AIAP/news/e37733dc98e846788374b32ed2bcdf26) 和 [116 年度簡章及中級科目抵免辦法](https://ipd.nat.gov.tw/ipas/certification/AIAP/news/02bea87fa0d648ee97b3a5df18e6b416) 為基準；116 年度各梯次日程、費用優惠、及格標準與新舊考綱對照詳見 [116 年度考試更新說明](docs/116年度考試更新說明.md)。命題方向供備考參考，實際考題不限於列舉項目。查核日為 2026-12-31。
 
@@ -15,7 +19,7 @@
 - 初級 L11 共 8 碼，原第 5 章資料隱私與安全保留為 L11102 專題。L12 更名為「生成式／代理式 AI 應用與規劃」，依新考綱安排研讀順序。章號、歷史試題 ID 及原有測驗 ID 保留。
 - [新舊代碼對照](shared/scope_11512.tsv) 記錄每章主碼，跨章主題詳見 [L11 地圖](book/L11/v0.3/front/考綱地圖.md) 和 [L12 地圖](book/L12/v0.3/front/考綱地圖.md)。網站官方索引可輸入 L12203 查新碼，輸入「舊L12303」查舊碼。題目歸類由編者對位。
 - [附錄 A.6～A.10](shared/book/apxA.md) 彙整六組政府實務文件及效力區別。新增 30 題含逐項解析、回讀節次的情境題，題號尾碼為 9xx。
-- [驗收報告與接手說明](audit/v0.5.0-handoff.md) 記錄查核範圍、驗證結果與重建命令。五冊 PDF 壓縮檔可於本機編譯或至 Release 頁面下載。
+- [驗收報告與接手說明](audit/v0.5.0-handoff.md) 記錄查核範圍、驗證結果與重建命令。五冊 PDF 可單獨下載，完整 ZIP 的 SHA-256 列在發行說明中。
 
 ## 全系列五冊總覽與雙軌閱讀
 
@@ -41,13 +45,15 @@
 | **中級第 III 冊** | **L23** | 機器學習技術與應用（90 分鐘／機器學習路線） | 12 章 | 195 頁 | 150 題（114-2、115-1、115-2） | 40 題 | 81 題（含程式判讀 24 題） |
 | **全系列總計** | **5 冊** | **初級＋中級完整備考體系** | **50 章** | **981 頁** | **950 題（19 份全覆蓋）** | **179 題** | **330 題** |
 
-> 在本分支根目錄執行 `python -B tools/build_pdf.py --all`，PDF 會輸出至 build/<VOL>/<VOL>_v0.5.0.pdf。頁數依本次 Chrome 排版記錄，字型與列印引擎可能影響分頁。
+> 在專案根目錄執行 `python -B tools/build_pdf.py --all`，PDF 會輸出至 `build/<VOL>/<VOL>_v0.5.0.pdf`。頁數依本次 Chrome 排版記錄，字型與列印引擎可能影響分頁。
 
-## v0.4 專案截圖
+## v0.5.0 閱讀與測驗畫面
 
-| 教材章節內頁排版（初級靛藍 v0.4） | 題目卡片與答案防透設計（中級深青 v0.4） | 自動化 PDF 編譯管線 |
-|:---:|:---:|:---:|
-| ![教材內頁範例](docs/screenshots/sample-page.png)<br>*(內嵌 SVG 圖示呼告框、分層標籤、對比表與速記框)* | ![題目卡片範例](docs/screenshots/sample-quiz.png)<br>*(平實細線題目卡、懸掛縮排選項、解析置於章末)* | ![編譯工具範例](docs/screenshots/sample-build.png)<br>*(單一真值來源自動編譯與驗證)* |
+[![116 年度備考版首頁，可下載五冊 ZIP 與單冊 PDF](docs/screenshots/sample-home.png)](https://zero2005x.github.io/ipasAI/)
+
+| 章節閱讀 | 互動測驗 |
+|---|---|
+| ![L12 生成式與代理式 AI 教材內頁](docs/screenshots/sample-page.png) | ![L12 模擬測驗的題目與選項](docs/screenshots/sample-quiz.png) |
 
 ---
 
@@ -128,6 +134,7 @@
 │   ├── build_pdf.py            # Markdown → v0.5.0 編輯部級 HTML → Chrome Headless PDF
 │   ├── build_site.py           # Markdown → 靜態 RWD 互動教科書與測驗網站 (docs/)
 │   ├── check_render_integrity.py  # HTML/PDF 字元多重集合與識別碼完整性驗證
+│   ├── check_v05.py            # 考綱、試題、PDF 與三處發行連結的回歸檢查
 │   └── scan_page_tails.py      # PDF 頁尾孤立標題掃描器
 ├── docs/                       # 靜態互動線上教科書（GitHub Pages 根目錄）與截圖資產
 ├── PRODUCT.md                  # 產品定位與目標讀者規範

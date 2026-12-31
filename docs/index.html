@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="經濟部 iPAS AI 應用規劃師（初級 L11/L12 ＋ 中級 L21/L22/L23）開源備考教科書、115 年第 4 次最新考題雙向索引與互動模擬測驗。" />
+  <meta name="description" content="iPAS AI 應用規劃師 116 年度備考版，對齊 115.12 版考綱。線上閱讀初級與中級教材、練習模擬題、查詢歷屆試題索引，或下載五冊 PDF 與完整 ZIP。" />
   <title>iPAS AI 應用規劃師考綱教科書｜初級＋中級線上閱讀與互動測驗</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -76,7 +76,7 @@
           <div class="hero-panel">
             <div class="hero-copy">
               <h1 class="hero-title">iPAS AI 應用規劃師考綱教科書</h1>
-              <p class="hero-lead">完整涵蓋<strong>初級（L11、L12）</strong>與<strong>中級（L21、L22、L23）</strong>全套五冊教材，對齊經濟部 115.12 版評鑑範圍、初／中級官方學習指引暨勘誤表，並整合 <strong>114-4 至 115-4 全系列官方試題對位</strong>。單一 Markdown 真值來源同步輸出印刷級 A4 PDF 與本互動閱讀站。</p>
+              <p class="hero-lead"><strong>116 年度備考版</strong>依 115.12 版考綱編排，涵蓋初級兩冊與中級三冊。可按章閱讀、練習 30 題新增情境題，或用新舊考綱代碼查詢歷屆試題。</p>
               <div class="hero-actions">
                 <button type="button" class="btn btn-primary" id="btn-start-l11">開始閱讀初級 L11</button>
                 <button type="button" class="btn btn-secondary" id="btn-start-quiz">進入互動模擬測驗</button>
@@ -91,6 +91,18 @@
             </dl>
           </div>
 
+          <nav class="downloads" aria-label="教材下載">
+            <div class="release-info">
+              <a href="https://github.com/zero2005x/ipasAI/releases/tag/v0.5.0">v0.5.0 正式版</a>
+              <span>2026-12-31 發布 · 981 頁</span>
+            </div>
+            <a class="btn btn-primary" href="https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/ipasAI-v0.5.0-PDF.zip">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+              下載五冊 ZIP（42.2 MB）
+            </a>
+            <div class="pdf-links"><span>單冊 PDF</span><a href="https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L11_v0.5.0.pdf" title="下載 L11 人工智慧基礎概論 PDF" aria-label="下載 L11 人工智慧基礎概論 PDF">L11</a> <a href="https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L12_v0.5.0.pdf" title="下載 L12 生成式／代理式 AI 應用與規劃 PDF" aria-label="下載 L12 生成式／代理式 AI 應用與規劃 PDF">L12</a> <a href="https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L21_v0.5.0.pdf" title="下載 L21 人工智慧技術應用與規劃 PDF" aria-label="下載 L21 人工智慧技術應用與規劃 PDF">L21</a> <a href="https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L22_v0.5.0.pdf" title="下載 L22 大數據處理分析與應用 PDF" aria-label="下載 L22 大數據處理分析與應用 PDF">L22</a> <a href="https://github.com/zero2005x/ipasAI/releases/download/v0.5.0/L23_v0.5.0.pdf" title="下載 L23 機器學習技術與應用 PDF" aria-label="下載 L23 機器學習技術與應用 PDF">L23</a></div>
+          </nav>
+
           <section class="home-section" aria-labelledby="sec-primary-vols">
             <div class="section-head">
               <h2 id="sec-primary-vols">初級能力鑑定篇（完整對齊官方學習指引與 114-4～115-4 五場試題）</h2>
@@ -101,7 +113,7 @@
 
           <section class="home-section" aria-labelledby="sec-inter-vols">
             <div class="section-head">
-              <h2 id="sec-inter-vols">中級能力鑑定篇（同步補齊 115-4 新興考點補丁）</h2>
+              <h2 id="sec-inter-vols">中級能力鑑定篇（L21 必考，L22、L23 擇一）</h2>
               <p>每科 90 分鐘／50 題單選（L22／L23 含程式判讀題組），共通必考科 L21 搭配數據分析路線（L22）或機器學習路線（L23），收錄 114-2／115-1／115-2 官方對位索引。</p>
             </div>
             <div class="volume-grid" id="grid-intermediate"></div>
@@ -136,7 +148,7 @@
             <p class="footer-links">
               <a href="https://github.com/zero2005x/ipasai" target="_blank" rel="noopener">GitHub 原始碼</a>
               <span aria-hidden="true">·</span>
-              <a href="https://github.com/zero2005x/ipasai/releases" target="_blank" rel="noopener">下載 A4 印刷版 PDF</a>
+              <a href="https://github.com/zero2005x/ipasAI/releases" target="_blank" rel="noopener">歷次發行版本</a>
               <span aria-hidden="true">·</span>
               <a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">iPAS 官方學習資源</a>
               <span aria-hidden="true">·</span>

@@ -4,7 +4,7 @@
 
 ---
 
-## 1. README 重構架構對照與 Diff 摘要
+## 1. README 初次重構紀錄（三冊時期）
 
 本次重構參考了 iPAS AI 領域最受歡迎專案 `yazelin/ipas-ai-quiz` 的呈現架構，將原本偏向工程報告風格的 README，全面升級為「學習者導向」的高轉換率開源門面：
 
@@ -26,20 +26,16 @@
 
 ---
 
-## 2. 待補項目清單 (TODO Checklist)
+## 2. v0.5.0 發布後的 README 與網站
 
-視覺資產已補齊，交付項目如下：
+[README](../README.md)、[線上閱讀站](https://zero2005x.github.io/ipasAI/) 與 [AI Agent 接手紀錄](../audit/v0.5.0-handoff.md) 均提供 [v0.5.0 正式版](https://github.com/zero2005x/ipasAI/releases/tag/v0.5.0)、五冊 PDF 和完整 ZIP 的連結。下載區由 `tools/build_site.py` 產生，重建後以 `python -B tools/check_v05.py` 檢查三處連結。
 
-- [x] **橫幅圖檔**：`docs/banner.png`
-  - 建議尺寸：`1280 x 320 px` PNG 格式。
-  - 設計元素：包含「iPAS AI 應用規劃師」、「中級考綱教科書」、「經濟部 115.06 版」及三冊立體封面示意圖。
-- [x] **截圖一（教材內頁）**：`docs/screenshots/sample-page.png`
-  - 建議內容：展示課本風排版、考點卡、彩色語意提示框（觀念/實務/注意）與雙欄表格。
-- [x] **截圖二（題目卡片）**：`docs/screenshots/sample-quiz.png`
-  - 建議內容：展示懸掛縮排題幹、(A)至(D)選項，以及章末解答解析徽章（答案防透設計）。
-- [x] **截圖三（編譯工具）**：`docs/screenshots/sample-build.png`
-  - 建議內容：終端機執行 `python tools/build_pdf.py` 之編譯日誌畫面或渲染預覽圖。
-- [ ] **線上閱讀部署**（選用）：若未來建立 GitHub Pages 或靜態閱讀網站，可將網址補入「線上閱讀與 PDF 下載」段落。
+| 圖片 | 內容 |
+|---|---|
+| [橫幅](banner.png) | 116 年度備考版、115.12 版考綱、初級兩冊與中級三冊 |
+| [網站首頁](screenshots/sample-home.png) | 正式發布日期、五冊 ZIP 和單冊 PDF 下載入口 |
+| [教材閱讀](screenshots/sample-page.png) | L12 第 3 章的章節識別卡與新舊代碼 |
+| [互動測驗](screenshots/sample-quiz.png) | L12 練習模式、題目與四個選項 |
 
 ---
 
